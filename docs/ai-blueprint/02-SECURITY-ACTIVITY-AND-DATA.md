@@ -99,9 +99,9 @@ Ini bukan impersonation dan tidak menurunkan capability user asli di server.
 
 ### Catatan implementasi penting
 
-`ROUTE_POLICIES` saat ini memiliki prefix umum `/dashboard` sebelum prefix yang lebih spesifik seperti `/dashboard/profile`. Karena `getRoutePolicy()` memakai `.find()`, prefix umum dapat menangkap route spesifik terlebih dahulu.
+`ROUTE_POLICIES` memiliki prefix umum `/dashboard` dan prefix yang lebih spesifik. Implementasi `getRoutePolicy()` saat ini memilih prefix terpanjang, sehingga policy Directory yang spesifik dapat mengalahkan policy umum dashboard.
 
-Status: **SEMENTARA / perlu diperbaiki sebelum Profile, Connections, atau route capability khusus dibuat.** Jangan menganggap policy spesifik dashboard saat ini sudah efektif.
+Status: **AKTIF untuk route yang sudah terdaftar.** Setiap route baru tetap harus menambahkan policy spesifik dan API tetap wajib memeriksa capability server-side.
 
 ## 4. Proxy
 
@@ -126,7 +126,7 @@ Matcher yang ditemukan:
 
 ## 5. Activity audit trail
 
-### Status: AKTIF untuk Auth dan seed
+### Status: AKTIF untuk Auth, seed, dan sebagian Directory
 
 Data audit disimpan di `tbl_activity_logs`, dengan normalisasi pada:
 

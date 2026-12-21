@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import type { ReactNode } from "react"
+import type { ReactNode } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -9,11 +9,11 @@ import {
   CircleAlertIcon,
   SearchIcon,
   XIcon,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -21,30 +21,30 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { useRecordTable } from "@/hooks/desktop/directory/records/use-record-table"
-import { cn } from "@/lib/utils"
-import type { RecordColumn } from "@/types/table"
+} from "@/components/ui/table";
+import { useRecordTable } from "@/hooks/desktop/directory/records/use-record-table";
+import { cn } from "@/lib/utils";
+import type { RecordColumn } from "@/types/table";
 
 type RecordTableProps<T> = {
-  title: string
-  description: string
-  rows: readonly T[]
-  columns: readonly RecordColumn<T>[]
-  getRowKey: (row: T) => string
+  title: string;
+  description: string;
+  rows: readonly T[];
+  columns: readonly RecordColumn<T>[];
+  getRowKey: (row: T) => string;
   /** Teks yang dicari kotak pencarian untuk satu baris. Harus stabil. */
-  searchText: (row: T) => string
-  searchPlaceholder?: string
-  isLoading: boolean
-  errorMessage: string | null
-  onRetry: () => void
-  emptyMessage?: string
+  searchText: (row: T) => string;
+  searchPlaceholder?: string;
+  isLoading: boolean;
+  errorMessage: string | null;
+  onRetry: () => void;
+  emptyMessage?: string;
   /** Slot tombol aksi (mis. "Tambah Kelas") di sisi kanan header. */
-  actions?: ReactNode
-  pageSize?: number
-}
+  actions?: ReactNode;
+  pageSize?: number;
+};
 
-const SKELETON_ROWS = 5
+const SKELETON_ROWS = 5;
 
 /**
  * Tabel generik Directory: header, pencarian, tabel, dan halaman.
@@ -68,12 +68,28 @@ export function RecordTable<T>({
   actions,
   pageSize,
 }: RecordTableProps<T>) {
-  const table = useRecordTable(rows, { searchText, pageSize })
+  const table = useRecordTable(rows, { searchText, pageSize });
 
-  const showPager = !isLoading && !errorMessage && table.totalRows > 0
+  const showPager = !isLoading && !errorMessage && table.totalRows > 0;
+
+  const viewKey = isLoading
+    ? "loading"
+    : errorMessage
+      ? "error"
+      : `ready-${columns.length}`;
 
   return (
-    <section className="flex w-full flex-col gap-6">
+    <section
+      key={viewKey}
+      className="
+      flex
+      w-full
+      flex-col
+      gap-6
+      motion-safe:animate-fade-in-down
+      motion-reduce:animate-none
+    "
+    >
       <header className="flex flex-col gap-4">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="flex flex-col gap-1">
@@ -137,9 +153,14 @@ export function RecordTable<T>({
             {isLoading ? (
               Array.from({ length: SKELETON_ROWS }, (_, index) => (
                 <TableRow key={index} className="hover:bg-transparent">
-                  {columns.map((column) => (
+                  {columns.map((column, columnIndex) => (
                     <TableCell key={column.id} className="px-4 py-3">
-                      <Skeleton className="h-4 w-full max-w-28" />
+                      <Skeleton
+                        className="h-4 w-full max-w-28"
+                        style={{
+                          animationDelay: `${index * 70 + columnIndex * 35}ms`,
+                        }}
+                      />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -241,5 +262,5 @@ export function RecordTable<T>({
         </div>
       )}
     </section>
-  )
+  );
 }

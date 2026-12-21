@@ -9,7 +9,8 @@ arden-v.4
 │     ├─ 00-START-HERE.md
 │     ├─ 01-ARCHITECTURE-AND-FEATURE-FLOW.md
 │     ├─ 02-SECURITY-ACTIVITY-AND-DATA.md
-│     └─ 03-CONFIGURATION-UI-AND-DECISIONS.md
+│     ├─ 03-CONFIGURATION-UI-AND-DECISIONS.md
+│     └─ 04-PROJECT-RECAP-AND-V3-MIGRATION.md
 ├─ eslint.config.mjs
 ├─ next.config.ts
 ├─ package.json
@@ -51,9 +52,16 @@ arden-v.4
 │  │  │  ├─ dashboard
 │  │  │  │  ├─ directory
 │  │  │  │  │  ├─ classes
+│  │  │  │  │  │  ├─ loading.tsx
 │  │  │  │  │  │  └─ page.tsx
-│  │  │  │  │  └─ students
+│  │  │  │  │  ├─ students
+│  │  │  │  │  │  ├─ loading.tsx
+│  │  │  │  │  │  └─ page.tsx
+│  │  │  │  │  └─ users
+│  │  │  │  │     ├─ loading.tsx
 │  │  │  │  │     └─ page.tsx
+│  │  │  │  ├─ globals
+│  │  │  │  │  └─ page.tsx
 │  │  │  │  ├─ loading.tsx
 │  │  │  │  └─ page.tsx
 │  │  │  └─ layout.tsx
@@ -71,6 +79,8 @@ arden-v.4
 │  │  │  │  ├─ route.ts
 │  │  │  │  └─ [id]
 │  │  │  │     └─ route.ts
+│  │  │  ├─ qr
+│  │  │  │  └─ route.ts
 │  │  │  ├─ students
 │  │  │  │  ├─ export
 │  │  │  │  │  └─ route.ts
@@ -116,7 +126,15 @@ arden-v.4
 │  │  │  │     ├─ presence-indicator.tsx
 │  │  │  │     ├─ reset-password-dialog.tsx
 │  │  │  │     ├─ role-badge.tsx
-│  │  │  │     └─ user-avatar.tsx
+│  │  │  │     ├─ user-actions-menu.tsx
+│  │  │  │     ├─ user-avatar.tsx
+│  │  │  │     ├─ users-summary-cards.tsx
+│  │  │  │     └─ users-view.tsx
+│  │  │  ├─ globals
+│  │  │  │  └─ qr
+│  │  │  │     ├─ qr-generator-form.tsx
+│  │  │  │     ├─ qr-generator-preview.tsx
+│  │  │  │     └─ qr-generator-view.tsx
 │  │  │  ├─ header.tsx
 │  │  │  ├─ nav-group.tsx
 │  │  │  ├─ nav-role.tsx
@@ -140,6 +158,7 @@ arden-v.4
 │  │     ├─ badge.tsx
 │  │     ├─ breadcrumb.tsx
 │  │     ├─ button.tsx
+│  │     ├─ checkbox.tsx
 │  │     ├─ collapsible.tsx
 │  │     ├─ dialog.tsx
 │  │     ├─ dropdown-menu.tsx
@@ -173,6 +192,7 @@ arden-v.4
 │  │  ├─ auth.service.ts
 │  │  ├─ class.service.ts
 │  │  ├─ presence.service.ts
+│  │  ├─ qr.service.ts
 │  │  ├─ student-transfer.service.ts
 │  │  ├─ student.service.ts
 │  │  └─ user.service.ts
@@ -181,7 +201,8 @@ arden-v.4
 │  │  ├─ activity-engine.ts
 │  │  ├─ auth-engine.ts
 │  │  ├─ auth-session-engine.ts
-│  │  └─ authorization-engine.ts
+│  │  ├─ authorization-engine.ts
+│  │  └─ qr-engine.ts
 │  ├─ hooks
 │  │  ├─ auth
 │  │  │  ├─ use-heartbeat.ts
@@ -203,6 +224,9 @@ arden-v.4
 │  │  │  │  │  └─ use-students-page.ts
 │  │  │  │  └─ users
 │  │  │  │     └─ use-users-page.ts
+│  │  │  ├─ globals
+│  │  │  │  └─ qr
+│  │  │  │     └─ use-qr-settings.ts
 │  │  │  ├─ use-dashboard-navigation.ts
 │  │  │  ├─ use-dashboard-preview.ts
 │  │  │  ├─ use-mobile.ts
@@ -237,6 +261,7 @@ arden-v.4
 │  │  │  └─ student-template.ts
 │  │  ├─ page-guard.ts
 │  │  ├─ prisma.ts
+│  │  ├─ qr-engine.ts
 │  │  ├─ record-id.ts
 │  │  ├─ storage.ts
 │  │  ├─ text.ts
@@ -251,6 +276,8 @@ arden-v.4
 │  │  ├─ dashboard.ts
 │  │  ├─ form.ts
 │  │  ├─ presence.ts
+│  │  ├─ qr-code-styling.d.ts
+│  │  ├─ qr.ts
 │  │  ├─ student.ts
 │  │  ├─ table.ts
 │  │  └─ user.ts

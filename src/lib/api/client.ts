@@ -48,7 +48,12 @@ export class ApiClientError extends Error {
 }
 
 type ApiRequestOptions = {
-  method?: "GET" | "POST" | "PATCH" | "DELETE"
+  method?:
+  | "GET"
+  | "POST"
+  | "PUT"
+  | "PATCH"
+  | "DELETE"
   /** Body akan dikirim sebagai JSON. */
   body?: unknown
   signal?: AbortSignal

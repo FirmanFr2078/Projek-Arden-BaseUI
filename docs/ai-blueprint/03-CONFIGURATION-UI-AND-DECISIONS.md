@@ -1,6 +1,6 @@
 # Configuration, UI, and Decisions
 
-> Baca [00-START-HERE.md](./00-START-HERE.md) dahulu. Semua status di bawah menggambarkan repository saat blueprint dibuat.
+> Baca [00-START-HERE.md](./00-START-HERE.md) dahulu. Status di bawah diperbarui berdasarkan repository yang sedang direkap; detail delta v3/v4 ada di [04-PROJECT-RECAP-AND-V3-MIGRATION.md](./04-PROJECT-RECAP-AND-V3-MIGRATION.md).
 
 ## 1. Konfigurasi proyek
 
@@ -9,7 +9,7 @@
 | Package | `package.json` | Script, dependency, package manager `pnpm@11.24.0` | **AKTIF** |
 | TypeScript | `tsconfig.json` | Alias `@/` dan pemeriksaan type | **AKTIF** |
 | ESLint | `eslint.config.mjs` | Lint Next/React | **AKTIF** |
-| Next | `next.config.ts` bila tersedia | Konfigurasi framework | **BELUM TERVERIFIKASI** di blueprint ini; baca sebelum mengubah build/PWA |
+| Next | `next.config.ts` | Konfigurasi framework | **AKTIF**; konfigurasi PWA/mobile belum menjadi feature path V4 |
 | Prisma CLI | `prisma.config.ts` | Memuat `.env.local`, schema, migration, seed | **AKTIF** |
 | Prisma schema | `prisma/schema.prisma` | Model PostgreSQL | **AKTIF** |
 | Build approval | `pnpm-workspace.yaml` | Allow build untuk Prisma/bcrypt/esbuild | **AKTIF** |

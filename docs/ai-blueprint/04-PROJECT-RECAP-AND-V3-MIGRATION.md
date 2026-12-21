@@ -1,0 +1,122 @@
+# ARDEN V.4 — Project Recap and V3 Migration
+
+> Dokumen audit baca-saja. Snapshot ini dibuat dari repository `arden-v.4`, repository lokal `Arden-v.3`, status Git, dan isi source yang tersedia saat rekap.
+
+## 1. Kesimpulan singkat
+
+V4 bukan salinan lengkap V3. V4 adalah fondasi baru yang memindahkan dan menata ulang bagian yang paling penting terlebih dahulu: auth lokal, role/capability, activity audit, dashboard desktop, Directory classes/students, dan Directory users yang sedang dilanjutkan sebagai perubahan lokal.
+
+Schema Prisma V4 masih memuat semua model domain yang ada di V3. Itu berarti struktur data sudah disiapkan, tetapi bukan berarti feature tersebut sudah operasional. V4 memisahkan `types → engine → database → API → hooks → components`, sedangkan banyak feature V3 masih berupa route, hook, service, dan UI yang terikat pada pola lama.
+
+## 2. Kondisi V4 saat audit
+
+### Sudah menjadi fondasi V4
+
+- Next.js 16 + React 19 + TypeScript strict.
+- Prisma 7 + PostgreSQL adapter.
+- Login lokal berbasis bcrypt, JWT `jose`, cookie `httpOnly`, dan revoke melalui `session_version`.
+- Validasi user aktif di server melalui `requireUser()` dan capability melalui `requireCapability()`.
+- Access engine untuk role, capability, surface, route policy, dan UI preview.
+- Activity engine/service untuk bootstrap, auth, dan event Directory yang sudah dipakai.
+- Dashboard desktop: shell, sidebar, breadcrumb, identity, logout, serta preview Admin → Pemantau.
+- Directory classes: schema, service, API, hook, form/table UI, normalisasi, validasi, slug, dan audit.
+- Directory students: schema, service, API, hook, form/table UI, import/export, dan transfer antar kelas.
+- Heartbeat auth: API route, service helper, hook, serta presence UI.
+
+### Perubahan lokal yang belum committed
+
+Status Git V4 menunjukkan:
+
+- `src/lib/directory/class-rules.ts` berubah: normalisasi nama kelas juga merapikan `-`, `.`, `_`, dan tanda kurung menjadi spasi.
+- `src/app/(dekstop)/dashboard/directory/users/` baru: halaman Users.
+- `src/components/dashboard/directory/users/user-actions-menu.tsx` baru.
+- `src/components/dashboard/directory/users/users-summary-cards.tsx` baru.
+- `src/components/dashboard/directory/users/users-view.tsx` baru.
+
+Implementasi Users lokal sudah mengikuti pola V4: page memasang `requirePageCapability("user.view")`, tampilan memakai hook `useUsersPage`, aksi dikirim ke API, dan menu hanya mencerminkan flag dari server. Fitur yang disiapkan mencakup daftar akun, ringkasan total/aktif/online/nonaktif, create/edit, reset password, revoke sessions, dan delete dengan alasan lock dari server. Karena belum committed, perlakukan ini sebagai pekerjaan yang sedang berlangsung, bukan baseline historis.
+
+## 3. Blueprint lama yang sudah tertinggal
+
+| Dokumen | Bagian yang tertinggal | Koreksi |
+|---|---|---|
+| `00-START-HERE.md` | Directory dan heartbeat masih disebut belum diterapkan | Classes/students aktif; heartbeat aktif; Users sedang dikerjakan lokal |
+| `01-ARCHITECTURE-AND-FEATURE-FLOW.md` | Tabel domain menyebut Directory belum ada | Directory sekarang memiliki rules/engine, database, API, hooks, dan UI untuk classes/students |
+| `02-SECURITY-ACTIVITY-AND-DATA.md` | Catatan route policy menyatakan prefix umum selalu menang | `getRoutePolicy()` sudah memilih prefix terpanjang; policy Directory spesifik efektif |
+| `02-SECURITY-ACTIVITY-AND-DATA.md` | Activity disebut hanya dipakai Auth/seed | Audit sudah tersedia untuk Directory; UI activity tetap belum ada |
+| `03-CONFIGURATION-UI-AND-DECISIONS.md` | `next.config.ts` belum diverifikasi | File ada dan merupakan konfigurasi aktif; PWA/mobile V3 tetap belum dipindahkan ke V4 |
+| Semua dokumen | Tidak ada snapshot Git atau pemisahan committed vs uncommitted | Dokumen ini menjadi catatan rekap terpisah |
+
+## 4. Perbandingan langsung V3 → V4
+
+### Sudah dipindahkan atau punya padanan V4
+
+| Area V3 | Posisi V4 |
+|---|---|
+| Login lokal dan logout | Dipindahkan dengan engine auth/session baru |
+| User identity dan role | Dipindahkan ke `tbl_users`, access engine, authorization server, dan dashboard identity |
+| Dashboard shell | Dipindahkan dan ditata ulang dengan Base UI |
+| Directory classes | Dipindahkan ke service/API/hooks/components V4 |
+| Directory students | Dipindahkan ke service/API/hooks/components V4, termasuk import/export |
+| Session revoke/heartbeat/presence | Sudah ada sebagai bagian auth/session V4 |
+| Activity log core | Dipindahkan sebagai engine + database service; halaman feed audit belum ada |
+| Model Prisma | Semua model V3 masih ada di schema V4; model bukan bukti feature selesai |
+
+### Belum dipindahkan sebagai feature path operasional V4
+
+Berikut ada di V3 sebagai route atau source, tetapi tidak muncul sebagai jalur operasional lengkap di V4:
+
+- Academic: halaman academic, kartu identitas, QR print/scanner, dan detail siswi berbasis `slug`/`nanoId`.
+- Mobile Pelaksana: `/go`, `/me`, queue, history, guide, settings, bottom dock, status card, dan input manual.
+- Offline/PWA: service worker, manifest, cache attendance/history/student/profile, offline gatekeeper, dan sync queue.
+- Attendance dan menstrual: route API, service, mobile hook/UI, periode menstruasi, dan feedback operasional.
+- Globals dan prayer: geographic setting, routine, prayer cache/sync, QR generator, serta generator engine UI/API.
+- Dashboard domain lama: bridges, dispatch, gatekeeper, phases, planning, rekapitulasi, dan chart/home analytics.
+- Upload/profile/connections: upload route, profile settings, Supabase Storage flow, OAuth callback/linking, dan connection management.
+- Supporting assets: icon PWA, manifest, banner/background, serta beberapa asset visual V3.
+
+Catatan: model untuk area tersebut masih ada di `prisma/schema.prisma` V4 (`tbl_attendance`, `tbl_prayers`, `tbl_geographic`, `tbl_qr_generator`, `tbl_routine`, `tbl_menstruation_periods`, serta recap/warning/notification). Status yang benar adalah **schema tersedia, feature path belum dipindahkan**, bukan “fitur sudah selesai”.
+
+## 5. Urutan migrasi yang disarankan
+
+### Tahap A — Menutup Directory V4
+
+1. Review dan commit perubahan Users lokal.
+2. Verifikasi semua API Users memakai authorization capability, validasi server, dan activity audit.
+3. Tambahkan/update test untuk class rules, student rules, user access, serta route policy.
+4. Pastikan menu tidak membuka route tanpa page atau menandainya sebagai `comingSoon`.
+
+### Tahap B — Profile dan audit visibility
+
+1. Implementasikan profile read/update dengan `profile.view`/`profile.manage`.
+2. Pasang `server-only` pada storage helper sebelum flow upload dipakai.
+3. Tambahkan activity list API/UI dengan pagination dan filter aman.
+4. Putuskan apakah connections dimulai dari linking provider atau read-only card.
+
+### Tahap C — Globals dan domain operasional
+
+Urutan yang aman: Globals geographic/routine → prayer cache/sync → QR generator → attendance record/view → menstruation/warning/recap. Setiap mutation perlu validasi server, capability spesifik, transaction bila perlu, dan audit event.
+
+### Tahap D — Mobile Pelaksana dan offline
+
+Mobile jangan dipindahkan hanya dengan menyalin layout V3. Tetapkan ulang kontrak API V4, capability `attendance.record`, model queue/retry, idempotency, konflik sync, serta batas data yang boleh disimpan di browser. Setelah itu baru port UI dan PWA/service worker.
+
+### Tahap E — Academic dan analytics
+
+Academic membutuhkan keputusan identitas publik (`nanoId`/`icode`), hak akses detail siswa, QR lifecycle, dan audit. Dashboard analytics sebaiknya dibangun setelah attendance dan recap memiliki sumber data V4 yang stabil.
+
+## 6. Jangan dianggap selesai
+
+- Menu/sidebar bukan bukti route sudah ada.
+- Schema/migration bukan bukti service/API/UI sudah ada.
+- UI preview role bukan authorization.
+- Hook bukan security boundary.
+- File lokal yang belum committed bukan baseline V4.
+- Source V3 di zip/backup bukan bagian dari V4 sampai kontraknya dipindahkan dan diverifikasi.
+
+## 7. Keputusan untuk pekerjaan berikutnya
+
+- Pertahankan Base UI; jangan menyalin `asChild` atau state attribute Radix dari V3.
+- Pertahankan `requireUser()`/`requireCapability()` di server/API.
+- Gunakan `ActivityService` untuk mutation administratif/operasional.
+- Sebelum memindahkan domain V3, buat kontrak types dan access policy V4 dahulu.
+- Setelah feature path lengkap, perbarui dokumen blueprint terkait pada pekerjaan yang sama.

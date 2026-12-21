@@ -41,7 +41,8 @@ Dokumen ini bukan spesifikasi produk lengkap dan bukan bukti bahwa semua schema,
 
 ### BELUM DITERAPKAN
 
-- Directory user management, password reset, profile, connections/OAuth, heartbeat endpoint, activity log UI, Globals UI/API, attendance, akademik, dan realtime.
+- Profile, connections/OAuth, activity log UI, Globals UI/API, attendance, akademik, realtime, dan mobile Pelaksana.
+- Sebagian pekerjaan Directory Users masih berada sebagai perubahan lokal yang belum committed; lihat [rekap proyek dan migrasi v3](./04-PROJECT-RECAP-AND-V3-MIGRATION.md).
 - Rate limiting login, standar CSRF untuk API mutasi, dan automated test suite.
 
 ## Aturan inti sebelum bekerja
@@ -75,6 +76,7 @@ src/
 - [Architecture and feature flow](./01-ARCHITECTURE-AND-FEATURE-FLOW.md): pola implementasi feature baru dari UI sampai database.
 - [Security, activity, and data](./02-SECURITY-ACTIVITY-AND-DATA.md): auth, access, session, database, dan audit trail.
 - [Configuration, UI, and decisions](./03-CONFIGURATION-UI-AND-DECISIONS.md): environment, Prisma, Base UI, styling, dan keputusan transisi.
+- [Project recap and v3 migration](./04-PROJECT-RECAP-AND-V3-MIGRATION.md): snapshot repository saat ini, perubahan lokal, dan daftar feature v3 yang belum dipindahkan.
 
 ## Pemeriksaan minimal sebelum menyerahkan perubahan
 

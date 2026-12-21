@@ -179,6 +179,13 @@ const ROUTE_POLICIES: readonly {
     },
   },
   {
+  pathPrefix: "/dashboard/globals",
+    policy: {
+      capability: "globals.view",
+      surface: "desktop",
+    },
+  },
+  {
     pathPrefix: "/go",
     policy: {
       capability: "attendance.record",

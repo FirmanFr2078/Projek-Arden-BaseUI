@@ -34,11 +34,12 @@ export type ParsedClassInput = {
 }
 
 /**
- * Nama rombel disimpan dalam huruf kapital dengan spasi rapi,
- * supaya "mipa 1", "MIPA  1", dan "Mipa 1" dianggap kelas yang sama.
+ * Nama rombel disimpan dalam huruf kapital dengan spasi rapi, dan tanda
+ * baca (- . _ ( )) diganti spasi. Jadi "mipa 1", "MIPA  1", "MIPA-1", dan
+ * "MIPA (1)" dianggap nama yang sama dalam satu angkatan dan tahun ajaran.
  */
 export function normalizeClassName(value: string): string {
-  return collapseSpaces(value).toUpperCase()
+  return collapseSpaces(value.replace(/[-._()]+/g, " ")).toUpperCase()
 }
 
 /**

@@ -231,7 +231,7 @@ Untuk dashboard, jangan letakkan data fetch kompleks di `page.tsx` hanya karena 
 |---|---:|---:|---:|---:|
 | Auth lokal | Ada | Ada | Ada | Ada |
 | Activity audit | Ada | Ada | Belum ada API/list UI | Dipakai auth saja |
-| Directory | Belum | Belum | Belum | Belum |
+| Directory | Sebagian | Ada | Ada | Kelas dan siswi aktif; Users sedang dikerjakan |
 | Profile/Connections | Schema siap | Belum | Belum | Belum |
 | Globals | Schema siap | Belum | Belum | Belum |
 | Attendance | Schema siap | Belum | Belum | Belum |
