@@ -47,11 +47,12 @@ export function QRGeneratorPreview({
     )
   }, [isLoading, payload, settings])
 
-  useEffect(() => {
-    return () => {
-      engineRef.current.destroy()
-    }
-  }, [])
+  const engineRef = useRef(
+    createQREngine({
+      width: 240,
+      height: 240,
+    }),
+  )
 
   return (
     <div className="flex w-full flex-col items-center gap-4 rounded-2xl border bg-muted/10 p-5 md:w-64">
@@ -65,7 +66,7 @@ export function QRGeneratorPreview({
           </p>
         </div>
 
-        <span className="rounded-full border px-2 py-1 text-[10px] text-muted-foreground">
+        <span className="rounded-full border px-2 py-1 text-2xs text-muted-foreground">
           SVG
         </span>
       </div>
@@ -94,7 +95,7 @@ export function QRGeneratorPreview({
         )}
       </div>
 
-      <p className="text-center font-mono text-[10px] tracking-wider text-muted-foreground">
+      <p className="text-center font-mono text-2xs tracking-wider text-muted-foreground">
         {payload}
       </p>
     </div>

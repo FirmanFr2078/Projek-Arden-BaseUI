@@ -74,6 +74,10 @@ export function useQrSettings() {
   )
 
   useEffect(() => {
+    // Fetch awal saat hook mount. setIsLoading(true) di dalam loadSettings
+    // memang sinkron, tapi ini bootstrap data sekali di awal, bukan efek
+    // berantai—maka aturan ini aman dinonaktifkan di baris ini saja.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadSettings()
   }, [loadSettings])
 
