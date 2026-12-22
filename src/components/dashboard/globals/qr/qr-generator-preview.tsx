@@ -47,8 +47,10 @@ export function QRGeneratorPreview({
   }, [isLoading, payload, settings])
 
   useEffect(() => {
+    const engine = engineRef.current
+
     return () => {
-      engineRef.current.destroy()
+      engine.destroy()
     }
   }, [])
 
