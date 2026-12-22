@@ -24,8 +24,7 @@ export function QRGeneratorPreview({
   const containerRef =
     useRef<HTMLDivElement | null>(null)
 
-  const engineRef =
-  useRef(
+  const engineRef = useRef(
     createQREngine({
       width: 240,
       height: 240,
@@ -47,12 +46,11 @@ export function QRGeneratorPreview({
     )
   }, [isLoading, payload, settings])
 
-  const engineRef = useRef(
-    createQREngine({
-      width: 240,
-      height: 240,
-    }),
-  )
+  useEffect(() => {
+    return () => {
+      engineRef.current.destroy()
+    }
+  }, [])
 
   return (
     <div className="flex w-full flex-col items-center gap-4 rounded-2xl border bg-muted/10 p-5 md:w-64">
