@@ -21,6 +21,10 @@ type QRSettingsResponse = {
   }
 }
 
+type QrMasterSettingsListener = (
+  settings: QRSettings,
+) => void
+
 export class QREngine {
   private qr: QRCodeStyling | null = null
 
@@ -37,6 +41,9 @@ export class QREngine {
   private static settingsPromise:
     | Promise<QRSettings>
     | null = null
+
+  private static listeners =
+    new Set<QrMasterSettingsListener>()
 
   constructor(
     size: QRRenderSize = {
@@ -106,6 +113,37 @@ export class QREngine {
   static invalidateMasterSettings() {
     QREngine.settingsCache = null
     QREngine.settingsPromise = null
+  }
+
+  /**
+   * Daftarkan listener yang dipanggil setiap kali Master Settings
+   * QR BERHASIL disimpan (bukan saat masih draft/diubah-ubah).
+   * Mengembalikan fungsi unsubscribe.
+   */
+  static subscribeToMasterSettings(
+    listener: QrMasterSettingsListener,
+  ): () => void {
+    QREngine.listeners.add(listener)
+
+    return () => {
+      QREngine.listeners.delete(listener)
+    }
+  }
+
+  /**
+   * Dipanggil setelah Master Settings berhasil disimpan ke server.
+   * Memperbarui cache DAN memberi tahu semua QR yang sedang aktif
+   * (mode live, bukan draft) untuk ikut refresh — tanpa reload.
+   */
+  static notifySettingsUpdated(
+    settings: QRSettings,
+  ) {
+    QREngine.settingsCache = settings
+    QREngine.settingsPromise = null
+
+    QREngine.listeners.forEach((listener) => {
+      listener(settings)
+    })
   }
 
   async render(

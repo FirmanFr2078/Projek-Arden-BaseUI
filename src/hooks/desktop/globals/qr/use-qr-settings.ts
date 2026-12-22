@@ -128,7 +128,9 @@ export function useQrSettings() {
         setSettings(response.settings)
         setSavedSettings(response.settings)
 
-        QREngine.invalidateMasterSettings()
+        QREngine.notifySettingsUpdated(
+          response.settings,
+        )
 
         toast.success(
           "Pengaturan QR berhasil disimpan.",

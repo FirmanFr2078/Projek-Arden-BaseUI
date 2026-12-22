@@ -232,7 +232,9 @@ arden-v.4
 │  │  │  ├─ use-mobile.ts
 │  │  │  ├─ use-now.ts
 │  │  │  └─ use-session-expiry.ts
-│  │  └─ mobile
+│  │  ├─ mobile
+│  │  └─ qr
+│  │     └─ use-live-qr-engine.ts
 │  ├─ lib
 │  │  ├─ api
 │  │  │  ├─ client.ts
