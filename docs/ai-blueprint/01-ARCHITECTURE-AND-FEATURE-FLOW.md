@@ -231,8 +231,9 @@ Untuk dashboard, jangan letakkan data fetch kompleks di `page.tsx` hanya karena 
 |---|---:|---:|---:|---:|
 | Auth lokal | Ada | Ada | Ada | Ada |
 | Activity audit | Ada | Ada | Belum ada API/list UI | Dipakai auth saja |
-| Directory | Sebagian | Ada | Ada | Kelas dan siswi aktif; Users sedang dikerjakan |
+| Directory | Ada | Ada | Ada | Kelas, siswi, dan users aktif (users sudah committed) |
+| Globals — QR generator | Ada | Ada | Ada (`/api/qr`, `/api/qr/logo`) | Aktif — halaman `dashboard/globals` |
+| Globals — geographic/routine/prayer | Schema siap | Belum | Belum | Belum |
 | Profile/Connections | Schema siap | Belum | Belum | Belum |
-| Globals | Schema siap | Belum | Belum | Belum |
 | Attendance | Schema siap | Belum | Belum | Belum |
 | Akademik | Schema siap | Belum | Belum | Belum |

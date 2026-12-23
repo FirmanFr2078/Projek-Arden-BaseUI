@@ -32,6 +32,8 @@ Dokumen ini bukan spesifikasi produk lengkap dan bukan bukti bahwa semua schema,
 - Access engine untuk role, capability, surface, dan preview UI.
 - Activity log untuk bootstrap, login, logout, dan sebagian kegagalan auth.
 - Shell dashboard desktop: sidebar, breadcrumb, preview Admin → Pemantau, identity user, logout.
+- Directory users: daftar akun, ringkasan total/aktif/online/nonaktif, create/edit, reset password, revoke session, dan delete dengan audit. Sudah committed; lihat [rekap proyek dan migrasi v3](./04-PROJECT-RECAP-AND-V3-MIGRATION.md).
+- Globals QR generator: kustomisasi visual QR code (shape/warna/logo) via `/api/qr` dan `/api/qr/logo`, didukung `qr-engine`/`qr.service`, dan halaman `dashboard/globals`.
 
 ### SEMENTARA
 
@@ -41,8 +43,8 @@ Dokumen ini bukan spesifikasi produk lengkap dan bukan bukti bahwa semua schema,
 
 ### BELUM DITERAPKAN
 
-- Profile, connections/OAuth, activity log UI, Globals UI/API, attendance, akademik, realtime, dan mobile Pelaksana.
-- Sebagian pekerjaan Directory Users masih berada sebagai perubahan lokal yang belum committed; lihat [rekap proyek dan migrasi v3](./04-PROJECT-RECAP-AND-V3-MIGRATION.md).
+- Profile, connections/OAuth, activity log UI, attendance, akademik, realtime, dan mobile Pelaksana.
+- Globals bagian geographic, routine, dan prayer sync (di luar QR generator yang sudah aktif).
 - Rate limiting login, standar CSRF untuk API mutasi, dan automated test suite.
 
 ## Aturan inti sebelum bekerja
