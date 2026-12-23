@@ -123,6 +123,66 @@ export async function apiRequest<T>(
 }
 
 /**
+ * Upload file (multipart/form-data) ke API ARDEN.
+ *
+ * Content-Type SENGAJA tidak di-set manual, supaya browser otomatis
+ * menyertakan boundary multipart yang benar.
+ */
+export async function apiUpload<T>(
+  url: string,
+  formData: FormData,
+  options: { signal?: AbortSignal } = {},
+): Promise<T> {
+  let response: Response
+
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      signal: options.signal,
+      cache: "no-store",
+      body: formData,
+    })
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw error
+    }
+
+    throw new ApiClientError(
+      "NETWORK_ERROR",
+      "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
+      0,
+    )
+  }
+
+  let payload: unknown = null
+
+  try {
+    payload = await response.json()
+  } catch {
+    payload = null
+  }
+
+  if (!isApiResponse(payload)) {
+    throw new ApiClientError(
+      "INVALID_RESPONSE",
+      "Respons server tidak dikenali.",
+      response.status,
+    )
+  }
+
+  if (!payload.success) {
+    throw new ApiClientError(
+      payload.code,
+      payload.message,
+      response.status,
+      payload.fieldErrors,
+    )
+  }
+
+  return payload.data as T
+}
+
+/**
  * Mengunduh berkas dari endpoint yang mengembalikan data biner (mis. Excel).
  *
  * Sukses → Blob + nama berkas dari header Content-Disposition (bila ada).

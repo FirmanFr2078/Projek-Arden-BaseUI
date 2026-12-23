@@ -29,6 +29,7 @@ if (!supabaseServiceRoleKey) {
 
 export const STORAGE_BUCKETS = {
   AVATARS: "avatars",
+  QR_LOGOS: "qr-logos",
 } as const;
 
 export const STORAGE_CONFIG = {
@@ -48,6 +49,29 @@ export const STORAGE_CONFIG = {
       "jpeg",
       "png",
       "webp",
+    ]),
+
+    cacheControl: "3600",
+  },
+
+  qrLogo: {
+    bucket: STORAGE_BUCKETS.QR_LOGOS,
+
+    maxFileSize: 2 * 1024 * 1024, // 2 MB
+
+    allowedMimeTypes: new Set([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/svg+xml",
+    ]),
+
+    allowedExtensions: new Set([
+      "jpg",
+      "jpeg",
+      "png",
+      "webp",
+      "svg",
     ]),
 
     cacheControl: "3600",
@@ -452,6 +476,243 @@ export async function deleteAvatarByUrl(
 
   return deleteStorageFile(
     STORAGE_CONFIG.avatar.bucket,
+    fileName
+  );
+}
+
+// ============================================================
+// HELPER — VALIDASI FILE QR LOGO
+// ============================================================
+
+const QR_LOGO_MIME_EXTENSION_MAP: Record<string, string[]> = {
+  "image/jpeg": ["jpg", "jpeg"],
+  "image/png": ["png"],
+  "image/webp": ["webp"],
+  "image/svg+xml": ["svg"],
+};
+
+export function validateQrLogoFile(
+  file: File
+): StorageValidationResult {
+  if (file.size <= 0) {
+    return {
+      valid: false,
+      message: "File kosong atau tidak valid.",
+    };
+  }
+
+  if (
+    file.size >
+    STORAGE_CONFIG.qrLogo.maxFileSize
+  ) {
+    return {
+      valid: false,
+      message:
+        "Ukuran file terlalu besar. Maksimal 2 MB.",
+    };
+  }
+
+  const mimeType = file.type
+    .toLowerCase()
+    .trim();
+
+  if (
+    !STORAGE_CONFIG.qrLogo.allowedMimeTypes.has(
+      mimeType
+    )
+  ) {
+    return {
+      valid: false,
+      message:
+        "Format file tidak didukung. Gunakan JPG, PNG, WebP, atau SVG.",
+    };
+  }
+
+  const extension = getFileExtension(
+    file.name
+  );
+
+  if (
+    !STORAGE_CONFIG.qrLogo.allowedExtensions.has(
+      extension
+    )
+  ) {
+    return {
+      valid: false,
+      message:
+        "Extension file tidak didukung. Gunakan JPG, PNG, WebP, atau SVG.",
+    };
+  }
+
+  const allowedExtensions =
+    QR_LOGO_MIME_EXTENSION_MAP[mimeType];
+
+  if (
+    !allowedExtensions ||
+    !allowedExtensions.includes(extension)
+  ) {
+    return {
+      valid: false,
+      message:
+        "Tipe file dan extension tidak sesuai.",
+    };
+  }
+
+  return {
+    valid: true,
+    mimeType,
+    extension,
+  };
+}
+
+// ============================================================
+// HELPER — GENERATE OBJECT NAME QR LOGO
+// ============================================================
+
+export function generateQrLogoFileName(
+  extension: string
+): string {
+  const uniqueId = crypto.randomUUID();
+
+  return `qr-logo-${uniqueId}.${extension}`;
+}
+
+// ============================================================
+// HELPER — UPLOAD QR LOGO
+// ============================================================
+
+export async function uploadQrLogo(
+  file: File
+) {
+  const validation =
+    validateQrLogoFile(file);
+
+  if (!validation.valid) {
+    return {
+      success: false as const,
+      error: validation.message,
+    };
+  }
+
+  const fileName =
+    generateQrLogoFileName(
+      validation.extension
+    );
+
+  const bytes =
+    await file.arrayBuffer();
+
+  const buffer =
+    Buffer.from(bytes);
+
+  const {
+    error: uploadError,
+  } = await supabaseStorage.storage
+    .from(
+      STORAGE_CONFIG.qrLogo.bucket
+    )
+    .upload(
+      fileName,
+      buffer,
+      {
+        contentType:
+          validation.mimeType,
+
+        upsert: false,
+
+        cacheControl:
+          STORAGE_CONFIG.qrLogo
+            .cacheControl,
+      }
+    );
+
+  if (uploadError) {
+    console.error(
+      "Supabase Storage Upload Error (QR Logo):",
+      uploadError
+    );
+
+    return {
+      success: false as const,
+      error:
+        "Gagal menyimpan file ke Storage.",
+    };
+  }
+
+  const publicUrl =
+    getPublicUrl(
+      STORAGE_CONFIG.qrLogo.bucket,
+      fileName
+    );
+
+  if (!publicUrl) {
+    await deleteStorageFile(
+      STORAGE_CONFIG.qrLogo.bucket,
+      fileName
+    );
+
+    return {
+      success: false as const,
+      error:
+        "File berhasil diupload tetapi URL tidak dapat dibuat.",
+    };
+  }
+
+  return {
+    success: true as const,
+    fileName,
+    url: publicUrl,
+    mimeType:
+      validation.mimeType,
+    size: file.size,
+  };
+}
+
+// ============================================================
+// HELPER — VALIDASI OBJECT QR LOGO
+// ============================================================
+
+export function isValidQrLogoObject(
+  fileName: string
+): boolean {
+  return (
+    fileName.startsWith("qr-logo-") &&
+    fileName.length > "qr-logo-".length
+  );
+}
+
+// ============================================================
+// HELPER — DELETE QR LOGO DARI PUBLIC URL
+// ============================================================
+
+export async function deleteQrLogoByUrl(
+  fileUrl: string
+) {
+  const fileName =
+    extractPublicObjectName(
+      fileUrl,
+      STORAGE_CONFIG.qrLogo.bucket
+    );
+
+  if (!fileName) {
+    return {
+      success: false as const,
+      error: "URL file tidak valid.",
+    };
+  }
+
+  if (
+    !isValidQrLogoObject(fileName)
+  ) {
+    return {
+      success: false as const,
+      error:
+        "File tidak dapat dihapus.",
+    };
+  }
+
+  return deleteStorageFile(
+    STORAGE_CONFIG.qrLogo.bucket,
     fileName
   );
 }

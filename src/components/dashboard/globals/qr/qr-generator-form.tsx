@@ -6,6 +6,7 @@ import {
   Lightbulb,
   Save,
   ShieldCheck,
+  X,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
@@ -28,12 +29,15 @@ type QRGeneratorFormProps = {
   canManage: boolean
   isLoading: boolean
   isSaving: boolean
+  isUploadingLogo: boolean
   isDraftModified: boolean
   onChange: <K extends keyof QRSettings>(
     field: K,
     value: QRSettings[K],
   ) => void
   onResetCustomColors: () => void
+  onUploadLogo: (file: File) => void
+  onRemoveLogo: () => void
   onSave: () => void
 }
 
@@ -42,9 +46,6 @@ const triggerClass =
 
 const inputClass =
   "h-9 rounded-xl border-border/50 bg-background/60 shadow-inner transition-colors duration-300 hover:border-foreground/30 focus-visible:border-foreground/40"
-
-const colorFieldClass =
-  "flex h-9 w-full items-center gap-2.5 rounded-xl border border-border/50 bg-background/60 px-2.5 shadow-inner transition-colors duration-300 hover:border-foreground/30 focus-within:border-foreground/40"
 
 function SectionHeading({
   icon: Icon,
@@ -68,13 +69,19 @@ export function QRGeneratorForm({
   canManage,
   isLoading,
   isSaving,
+  isUploadingLogo,
   isDraftModified,
   onChange,
   onResetCustomColors,
+  onUploadLogo,
+  onRemoveLogo,
   onSave,
 }: QRGeneratorFormProps) {
   const disabled =
-    isLoading || isSaving || !canManage
+    isLoading ||
+    isSaving ||
+    isUploadingLogo ||
+    !canManage
 
   return (
     <div className="flex w-full flex-col gap-8">
@@ -273,13 +280,38 @@ export function QRGeneratorForm({
             </Select>
           </div>
 
+          {/* ---------------------------------------------------
+              BACKGROUND COLOR — swatch & toggle Transparent
+              sejajar dalam 1 baris
+              --------------------------------------------------- */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label className="text-[12.5px] font-semibold">
-                Background Color
-              </Label>
+            <Label className="text-[12.5px] font-semibold">
+              Background Color
+            </Label>
 
-              <label className="group flex cursor-pointer items-center gap-1.5">
+            <div className="flex items-center gap-3">
+              <ColorField
+                value={settings.bgColor}
+                disabled={
+                  disabled || settings.isBgTransparent
+                }
+                onChange={(value) =>
+                  onChange("bgColor", value)
+                }
+                className="flex-1"
+              />
+
+              <label
+                className={cn(
+                  "flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-border/50 bg-muted/10 px-3 transition-colors",
+                  disabled
+                    ? "pointer-events-none opacity-50"
+                    : "hover:bg-muted/30",
+                )}
+              >
+                <span className="text-2xs font-medium text-muted-foreground select-none">
+                  Transparent
+                </span>
                 <Checkbox
                   checked={settings.isBgTransparent}
                   disabled={disabled}
@@ -290,49 +322,47 @@ export function QRGeneratorForm({
                     )
                   }
                 />
-                <span className="text-2xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-                  Transparent
-                </span>
               </label>
             </div>
-
-            <ColorField
-              value={settings.bgColor}
-              disabled={
-                disabled || settings.isBgTransparent
-              }
-              onChange={(value) =>
-                onChange("bgColor", value)
-              }
-            />
           </div>
 
+          {/* ---------------------------------------------------
+              GLOBAL QR COLOR — swatch & toggle Advanced Colors
+              sejajar dalam 1 baris. Disabled saat Advanced Colors
+              nyala, karena memang gak dipakai render saat itu
+              (lihat src/engine/qr-engine.ts: buildQrRendererOptions
+              gak pernah baca settings.qrColor saat isCustomColor
+              true).
+              --------------------------------------------------- */}
           <div className="space-y-2 pt-1 sm:col-span-2">
             <Label className="text-[12.5px] font-semibold">
               Global QR Color
             </Label>
 
-            <div className="flex items-center gap-4">
-              <div className="max-w-[48%] flex-1">
-                <ColorField
-                  value={settings.qrColor}
-                  disabled={disabled}
-                  onChange={(value) =>
-                    onChange("qrColor", value)
-                  }
-                />
-              </div>
+            <div className="flex items-center gap-3">
+              <ColorField
+                value={settings.qrColor}
+                disabled={
+                  disabled || settings.isCustomColor
+                }
+                onChange={(value) =>
+                  onChange("qrColor", value)
+                }
+                className="flex-1"
+              />
 
-              <div className="flex h-9 items-center gap-2.5 rounded-xl border border-border/50 bg-muted/10 px-3.5 transition-colors hover:bg-muted/30">
-                <Label
-                  htmlFor="custom-color"
-                  className="m-0 cursor-pointer text-[11px] font-bold text-muted-foreground select-none"
-                >
+              <label
+                className={cn(
+                  "flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-border/50 bg-muted/10 px-3 transition-colors",
+                  disabled
+                    ? "pointer-events-none opacity-50"
+                    : "hover:bg-muted/30",
+                )}
+              >
+                <span className="text-[11px] font-bold text-muted-foreground select-none">
                   Advanced Colors
-                </Label>
-
+                </span>
                 <Checkbox
-                  id="custom-color"
                   checked={settings.isCustomColor}
                   disabled={disabled}
                   onCheckedChange={(checked) => {
@@ -345,7 +375,7 @@ export function QRGeneratorForm({
                     }
                   }}
                 />
-              </div>
+              </label>
             </div>
           </div>
 
@@ -413,24 +443,34 @@ export function QRGeneratorForm({
         <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 sm:grid-cols-2">
           <div className="space-y-2">
             <Label className="block text-[11.5px] font-medium text-muted-foreground">
-              Logo URL
+              Logo
             </Label>
 
             <div className="flex items-center gap-3">
               {settings.qrIcon ? (
                 <div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-background p-1 shadow-inner">
-                  {/* Preview logo dari URL — bukan file upload,
-                      jadi langsung pakai <img>, bukan next/image. */}
+                  {/* Preview logo yang sudah diupload. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={settings.qrIcon}
                     alt="Logo preview"
                     className="max-h-full max-w-full object-contain"
-                    onError={(event) => {
-                      event.currentTarget.style.visibility =
-                        "hidden"
-                    }}
                   />
+
+                  <button
+                    type="button"
+                    onClick={onRemoveLogo}
+                    disabled={disabled}
+                    aria-label="Hapus logo"
+                    className={cn(
+                      "absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-destructive text-white shadow",
+                      disabled
+                        ? "pointer-events-none opacity-50"
+                        : "cursor-pointer hover:scale-110",
+                    )}
+                  >
+                    <X className="size-2.5" />
+                  </button>
                 </div>
               ) : (
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-dashed border-border/60 bg-muted/10">
@@ -438,20 +478,45 @@ export function QRGeneratorForm({
                 </div>
               )}
 
-              <Input
-                value={settings.qrIcon}
-                placeholder="https://..."
-                disabled={disabled}
-                onChange={(event) =>
-                  onChange("qrIcon", event.target.value)
-                }
-                className={cn(inputClass, "flex-1")}
-              />
+              <div
+                className={cn(
+                  inputClass,
+                  "flex flex-1 items-center px-1",
+                  disabled && "pointer-events-none opacity-60",
+                )}
+              >
+                <input
+                  type="file"
+                  accept="image/png, image/jpeg, image/webp, image/svg+xml"
+                  disabled={disabled}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+
+                    if (file) {
+                      onUploadLogo(file)
+                    }
+
+                    event.target.value = ""
+                  }}
+                  className={cn(
+                    "w-full text-[11px] text-muted-foreground",
+                    "file:mr-3 file:h-7 file:rounded-md file:border-0",
+                    "file:bg-foreground/5 file:px-3 file:text-foreground",
+                    "file:font-semibold file:transition-colors",
+                    "hover:file:bg-foreground/10",
+                    "focus:outline-none",
+                    disabled
+                      ? "cursor-not-allowed file:cursor-not-allowed"
+                      : "cursor-pointer file:cursor-pointer",
+                  )}
+                />
+              </div>
             </div>
 
             <p className="text-[11px] text-muted-foreground">
-              Upload logo akan dipisahkan ke storage flow
-              berikutnya.
+              {isUploadingLogo
+                ? "Mengupload logo..."
+                : "Format JPG, PNG, WebP, atau SVG — maks 2MB."}
             </p>
           </div>
 
@@ -555,15 +620,25 @@ type ColorFieldProps = {
   value: string
   disabled: boolean
   onChange: (value: string) => void
+  className?: string
 }
 
 function ColorField({
   value,
   disabled,
   onChange,
+  className,
 }: ColorFieldProps) {
   return (
-    <div className={colorFieldClass}>
+    <div
+      className={cn(
+        "flex h-9 items-center gap-2.5 rounded-xl border border-border/50 bg-background/60 px-2.5 shadow-inner transition-colors duration-300 focus-within:border-foreground/40",
+        disabled
+          ? "pointer-events-none opacity-50"
+          : "hover:border-foreground/30",
+        className,
+      )}
+    >
       <div className="relative size-5.5 shrink-0 overflow-hidden rounded-lg border border-border/60 shadow-sm">
         <input
           type="color"

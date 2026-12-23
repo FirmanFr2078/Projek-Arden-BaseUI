@@ -49,9 +49,12 @@ export function QRGeneratorView() {
               canManage={qr.canManage}
               isLoading={qr.isLoading}
               isSaving={qr.isSaving}
+              isUploadingLogo={qr.isUploadingLogo}
               isDraftModified={qr.isDraftModified}
               onChange={qr.updateField}
               onResetCustomColors={qr.resetCustomColors}
+              onUploadLogo={qr.uploadLogo}
+              onRemoveLogo={qr.removeLogo}
               onSave={qr.saveSettings}
             />
           </div>

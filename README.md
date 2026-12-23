@@ -80,6 +80,8 @@ arden-v.4
 │  │  │  │  └─ [id]
 │  │  │  │     └─ route.ts
 │  │  │  ├─ qr
+│  │  │  │  ├─ logo
+│  │  │  │  │  └─ route.ts
 │  │  │  │  └─ route.ts
 │  │  │  ├─ students
 │  │  │  │  ├─ export

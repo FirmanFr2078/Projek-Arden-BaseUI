@@ -12,6 +12,7 @@ import {
 } from "@/lib/qr-engine"
 import {
   apiRequest,
+  apiUpload,
   ApiClientError,
 } from "@/lib/api/client"
 import {
@@ -38,6 +39,9 @@ export function useQrSettings() {
     useState(true)
 
   const [isSaving, setIsSaving] =
+    useState(false)
+
+  const [isUploadingLogo, setIsUploadingLogo] =
     useState(false)
 
   const [errorMessage, setErrorMessage] =
@@ -104,6 +108,66 @@ export function useQrSettings() {
     }))
   }, [])
 
+  const uploadLogo = useCallback(
+    async (file: File) => {
+      setIsUploadingLogo(true)
+
+      const previousIcon = settings.qrIcon
+
+      try {
+        const formData = new FormData()
+        formData.append("file", file)
+
+        const result = await apiUpload<{
+          url: string
+        }>("/api/qr/logo", formData)
+
+        setSettings((current) => ({
+          ...current,
+          qrIcon: result.url,
+        }))
+
+        toast.success(
+          "Logo berhasil diupload.",
+        )
+
+        // Best-effort: hapus logo lama. Gagal hapus tidak
+        // menghalangi logo baru untuk tetap dipakai.
+        if (previousIcon) {
+          void apiRequest(
+            `/api/qr/logo?url=${encodeURIComponent(previousIcon)}`,
+            { method: "DELETE" },
+          ).catch(() => undefined)
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof ApiClientError
+            ? error.message
+            : "Logo gagal diupload.",
+        )
+      } finally {
+        setIsUploadingLogo(false)
+      }
+    },
+    [settings.qrIcon],
+  )
+
+  const removeLogo = useCallback(() => {
+    const currentIcon = settings.qrIcon
+
+    setSettings((current) => ({
+      ...current,
+      qrIcon: "",
+    }))
+
+    if (currentIcon) {
+      void apiRequest(
+        `/api/qr/logo?url=${encodeURIComponent(currentIcon)}`,
+        { method: "DELETE" },
+      ).catch(() => undefined)
+    }
+  }, [settings.qrIcon])
+
   const saveSettings = useCallback(
     async () => {
       if (!canManage) {
@@ -154,12 +218,15 @@ export function useQrSettings() {
     canManage,
     isLoading,
     isSaving,
+    isUploadingLogo,
     errorMessage,
     isDraftModified:
       JSON.stringify(settings) !==
       JSON.stringify(savedSettings),
     updateField,
     resetCustomColors,
+    uploadLogo,
+    removeLogo,
     saveSettings,
     reload: loadSettings,
   }
