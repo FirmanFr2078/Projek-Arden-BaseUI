@@ -41,11 +41,36 @@ export function useQrSettings() {
   const [isSaving, setIsSaving] =
     useState(false)
 
-  const [isUploadingLogo, setIsUploadingLogo] =
-    useState(false)
-
   const [errorMessage, setErrorMessage] =
     useState<string | null>(null)
+
+  // ----------------------------------------------------------
+  // LOGO — DITUNDA SAMPAI SAVE
+  // ----------------------------------------------------------
+  //
+  // Memilih/menghapus logo TIDAK PERNAH menyentuh server.
+  // Upload & hapus file lama baru sungguhan terjadi di dalam
+  // saveSettings(). Ini supaya Storage gak kotor (orphan file)
+  // kalau draft logo dibatalkan / reload sebelum Save.
+  // ----------------------------------------------------------
+
+  const [pendingLogoFile, setPendingLogoFile] =
+    useState<File | null>(null)
+
+  const [pendingLogoPreviewUrl, setPendingLogoPreviewUrl] =
+    useState<string | null>(null)
+
+  const [logoRemoved, setLogoRemoved] =
+    useState(false)
+
+  // Revoke blob URL lama setiap kali ganti, dan saat unmount.
+  useEffect(() => {
+    return () => {
+      if (pendingLogoPreviewUrl) {
+        URL.revokeObjectURL(pendingLogoPreviewUrl)
+      }
+    }
+  }, [pendingLogoPreviewUrl])
 
   const loadSettings = useCallback(
     async () => {
@@ -78,9 +103,6 @@ export function useQrSettings() {
   )
 
   useEffect(() => {
-    // Fetch awal saat hook mount. setIsLoading(true) di dalam loadSettings
-    // memang sinkron, tapi ini bootstrap data sekali di awal, bukan efek
-    // berantai—maka aturan ini aman dinonaktifkan di baris ini saja.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadSettings()
   }, [loadSettings])
@@ -108,65 +130,20 @@ export function useQrSettings() {
     }))
   }, [])
 
-  const uploadLogo = useCallback(
-    async (file: File) => {
-      setIsUploadingLogo(true)
-
-      const previousIcon = settings.qrIcon
-
-      try {
-        const formData = new FormData()
-        formData.append("file", file)
-
-        const result = await apiUpload<{
-          url: string
-        }>("/api/qr/logo", formData)
-
-        setSettings((current) => ({
-          ...current,
-          qrIcon: result.url,
-        }))
-
-        toast.success(
-          "Logo berhasil diupload.",
-        )
-
-        // Best-effort: hapus logo lama. Gagal hapus tidak
-        // menghalangi logo baru untuk tetap dipakai.
-        if (previousIcon) {
-          void apiRequest(
-            `/api/qr/logo?url=${encodeURIComponent(previousIcon)}`,
-            { method: "DELETE" },
-          ).catch(() => undefined)
-        }
-      } catch (error) {
-        toast.error(
-          error instanceof ApiClientError
-            ? error.message
-            : "Logo gagal diupload.",
-        )
-      } finally {
-        setIsUploadingLogo(false)
-      }
-    },
-    [settings.qrIcon],
-  )
+  const selectLogo = useCallback((file: File) => {
+    setPendingLogoFile(file)
+    setPendingLogoPreviewUrl(URL.createObjectURL(file))
+    setLogoRemoved(false)
+  }, [])
 
   const removeLogo = useCallback(() => {
-    const currentIcon = settings.qrIcon
-
-    setSettings((current) => ({
-      ...current,
-      qrIcon: "",
-    }))
-
-    if (currentIcon) {
-      void apiRequest(
-        `/api/qr/logo?url=${encodeURIComponent(currentIcon)}`,
-        { method: "DELETE" },
-      ).catch(() => undefined)
-    }
-  }, [settings.qrIcon])
+    setPendingLogoFile(null)
+    setPendingLogoPreviewUrl(null)
+    // Cuma perlu ditandai "harus dihapus saat save" kalau memang
+    // ada logo YANG SUDAH TERSIMPAN. Kalau belum pernah disimpan,
+    // gak ada apa-apa yang perlu dihapus dari server.
+    setLogoRemoved(Boolean(savedSettings.qrIcon))
+  }, [savedSettings.qrIcon])
 
   const saveSettings = useCallback(
     async () => {
@@ -179,15 +156,56 @@ export function useQrSettings() {
 
       setIsSaving(true)
 
+      let finalQrIcon = settings.qrIcon
+      let uploadedNewIcon = false
+
       try {
+        // 1. Upload logo baru dulu (kalau ada file pending).
+        if (pendingLogoFile) {
+          const formData = new FormData()
+          formData.append("file", pendingLogoFile)
+
+          const uploadResult = await apiUpload<{
+            url: string
+          }>("/api/qr/logo", formData)
+
+          finalQrIcon = uploadResult.url
+          uploadedNewIcon = true
+        } else if (logoRemoved) {
+          finalQrIcon = ""
+        }
+
+        // 2. Simpan settings final (qrIcon sudah final).
         const response =
           await apiRequest<QRSettingsResponse>(
             "/api/qr",
             {
               method: "PUT",
-              body: settings,
+              body: {
+                ...settings,
+                qrIcon: finalQrIcon,
+              },
             },
           )
+
+        // 3. PUT sukses → baru hapus logo LAMA, kalau memang
+        //    diganti atau dihapus.
+        const oldIcon = savedSettings.qrIcon
+
+        if (
+          oldIcon &&
+          oldIcon !== response.settings.qrIcon
+        ) {
+          void apiRequest(
+            `/api/qr/logo?url=${encodeURIComponent(oldIcon)}`,
+            { method: "DELETE" },
+          ).catch(() => undefined)
+        }
+
+        // 4. Bersihkan state pending, sinkronkan draft.
+        setPendingLogoFile(null)
+        setPendingLogoPreviewUrl(null)
+        setLogoRemoved(false)
 
         setSettings(response.settings)
         setSavedSettings(response.settings)
@@ -200,6 +218,15 @@ export function useQrSettings() {
           "Pengaturan QR berhasil disimpan.",
         )
       } catch (error) {
+        // Logo baru sempat terupload sukses, tapi PUT settings-nya
+        // gagal → hapus lagi logo barunya, jangan sampai orphan.
+        if (uploadedNewIcon && finalQrIcon) {
+          void apiRequest(
+            `/api/qr/logo?url=${encodeURIComponent(finalQrIcon)}`,
+            { method: "DELETE" },
+          ).catch(() => undefined)
+        }
+
         toast.error(
           error instanceof ApiClientError
             ? error.message
@@ -209,8 +236,22 @@ export function useQrSettings() {
         setIsSaving(false)
       }
     },
-    [canManage, settings],
+    [
+      canManage,
+      settings,
+      savedSettings.qrIcon,
+      pendingLogoFile,
+      logoRemoved,
+    ],
   )
+
+  // URL yang SEHARUSNYA ditampilkan di preview & thumbnail:
+  // prioritas ke blob lokal (logo baru dipilih, belum disimpan),
+  // lalu status "sudah dihapus tapi belum disave", baru fallback
+  // ke qrIcon yang beneran tersimpan.
+  const displayedIcon =
+    pendingLogoPreviewUrl ??
+    (logoRemoved ? "" : settings.qrIcon)
 
   return {
     settings,
@@ -218,14 +259,20 @@ export function useQrSettings() {
     canManage,
     isLoading,
     isSaving,
-    isUploadingLogo,
+    isUploadingLogo:
+      isSaving && Boolean(pendingLogoFile),
+    isLogoPending:
+      Boolean(pendingLogoFile) || logoRemoved,
+    displayedIcon,
     errorMessage,
     isDraftModified:
       JSON.stringify(settings) !==
-      JSON.stringify(savedSettings),
+        JSON.stringify(savedSettings) ||
+      Boolean(pendingLogoFile) ||
+      logoRemoved,
     updateField,
     resetCustomColors,
-    uploadLogo,
+    selectLogo,
     removeLogo,
     saveSettings,
     reload: loadSettings,

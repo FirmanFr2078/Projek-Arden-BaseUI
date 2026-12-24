@@ -26,6 +26,8 @@ import type { QRSettings } from "@/types/qr"
 
 type QRGeneratorFormProps = {
   settings: QRSettings
+  displayedIcon: string
+  isLogoPending: boolean
   canManage: boolean
   isLoading: boolean
   isSaving: boolean
@@ -36,7 +38,7 @@ type QRGeneratorFormProps = {
     value: QRSettings[K],
   ) => void
   onResetCustomColors: () => void
-  onUploadLogo: (file: File) => void
+  onSelectLogo: (file: File) => void
   onRemoveLogo: () => void
   onSave: () => void
 }
@@ -66,6 +68,8 @@ function SectionHeading({
 
 export function QRGeneratorForm({
   settings,
+  displayedIcon,
+  isLogoPending,
   canManage,
   isLoading,
   isSaving,
@@ -73,7 +77,7 @@ export function QRGeneratorForm({
   isDraftModified,
   onChange,
   onResetCustomColors,
-  onUploadLogo,
+  onSelectLogo,
   onRemoveLogo,
   onSave,
 }: QRGeneratorFormProps) {
@@ -146,13 +150,13 @@ export function QRGeneratorForm({
               <SelectContent>
                 <SelectItem
                   value="L"
-                  disabled={Boolean(settings.qrIcon)}
+                  disabled={Boolean(displayedIcon)}
                 >
                   Low - 7%
                 </SelectItem>
                 <SelectItem
                   value="M"
-                  disabled={Boolean(settings.qrIcon)}
+                  disabled={Boolean(displayedIcon)}
                 >
                   Medium - 15%
                 </SelectItem>
@@ -447,12 +451,14 @@ export function QRGeneratorForm({
             </Label>
 
             <div className="flex items-center gap-3">
-              {settings.qrIcon ? (
+              {displayedIcon ? (
                 <div className="relative flex size-9 shrink-0 items-center justify-center rounded-xl border border-border/50 bg-background p-1 shadow-inner">
-                  {/* Preview logo yang sudah diupload. */}
+                  {/* Preview logo — bisa URL tersimpan ATAU blob:
+                      lokal (baru dipilih, belum diupload; upload
+                      beneran baru kejadian pas Save). */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={settings.qrIcon}
+                    src={displayedIcon}
                     alt="Logo preview"
                     className="max-h-full max-w-full object-contain"
                   />
@@ -493,7 +499,7 @@ export function QRGeneratorForm({
                     const file = event.target.files?.[0]
 
                     if (file) {
-                      onUploadLogo(file)
+                      onSelectLogo(file)
                     }
 
                     event.target.value = ""
@@ -516,7 +522,9 @@ export function QRGeneratorForm({
             <p className="text-[11px] text-muted-foreground">
               {isUploadingLogo
                 ? "Mengupload logo..."
-                : "Format JPG, PNG, WebP, atau SVG — maks 2MB."}
+                : isLogoPending
+                  ? "Logo belum tersimpan — klik Save untuk menerapkan."
+                  : "Format JPG, PNG, WebP, atau SVG — maks 2MB."}
             </p>
           </div>
 
@@ -550,7 +558,7 @@ export function QRGeneratorForm({
         <label className="flex items-center gap-3">
           <Checkbox
             checked={settings.hideDotsBg}
-            disabled={disabled || !settings.qrIcon}
+            disabled={disabled || !displayedIcon}
             onCheckedChange={(checked) =>
               onChange("hideDotsBg", Boolean(checked))
             }

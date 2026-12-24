@@ -37,7 +37,10 @@ export function QRGeneratorView() {
         <div className="flex flex-col items-start gap-8 md:flex-row">
           <div className="w-full shrink-0 md:w-75">
             <QRGeneratorPreview
-              settings={qr.settings}
+              settings={{
+                ...qr.settings,
+                qrIcon: qr.displayedIcon,
+              }}
               isLoading={qr.isLoading}
               payload="ARDEN-PREVIEW-QR"
             />
@@ -46,6 +49,8 @@ export function QRGeneratorView() {
           <div className="w-full">
             <QRGeneratorForm
               settings={qr.settings}
+              displayedIcon={qr.displayedIcon}
+              isLogoPending={qr.isLogoPending}
               canManage={qr.canManage}
               isLoading={qr.isLoading}
               isSaving={qr.isSaving}
@@ -53,7 +58,7 @@ export function QRGeneratorView() {
               isDraftModified={qr.isDraftModified}
               onChange={qr.updateField}
               onResetCustomColors={qr.resetCustomColors}
-              onUploadLogo={qr.uploadLogo}
+              onSelectLogo={qr.selectLogo}
               onRemoveLogo={qr.removeLogo}
               onSave={qr.saveSettings}
             />

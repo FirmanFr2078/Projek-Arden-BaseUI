@@ -174,7 +174,7 @@ export function QRGeneratorPreview({
   return (
     <div className="flex w-full flex-col gap-4">
       {/* STUDIO CANVAS */}
-      <div className="group relative flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-border/40 bg-muted/20 p-6">
+      <div className="group relative isolate flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-border/40 bg-muted/20 p-6">
         {/* Grid dekoratif — pakai inline style, bukan utility
             Tailwind, biar gak tergantung versi Tailwind proyek. */}
         <div
