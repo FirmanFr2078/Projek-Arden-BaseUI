@@ -26,15 +26,33 @@ if (!supabaseServiceRoleKey) {
 // ============================================================
 // KONFIGURASI STORAGE
 // ============================================================
+//
+// Struktur final: HANYA 2 bucket di Supabase, dibedakan per JENIS
+// data, bukan per fitur. Folder di dalamnya yang membedakan fitur.
+// Folder di Supabase Storage bersifat virtual — terbentuk otomatis
+// begitu kita upload dengan path "folder/nama-file", tidak perlu
+// dibuat manual. Yang perlu dibuat manual di Supabase Dashboard
+// HANYA kedua bucket di bawah ini (set keduanya sebagai PUBLIC,
+// karena kode ini pakai getPublicUrl(), bukan signed URL).
+//
+// - images     → semua gambar: avatars/, qr-code/, dst nanti.
+// - documents  → reserved untuk fitur rekap/dokumen (BELUM dipakai
+//                kode mana pun — sengaja belum ada STORAGE_CONFIG
+//                untuk ini sampai fitur yang butuh benar-benar ada,
+//                supaya nama foldernya tidak asal tebak).
+//
+// Tidak ada bucket untuk video — sesuai keputusan, proyek ini tidak
+// berencana menyimpan video.
 
 export const STORAGE_BUCKETS = {
-  AVATARS: "avatars",
-  QR_LOGOS: "qr-logos",
+  IMAGES: "images",
+  DOCUMENTS: "documents",
 } as const;
 
 export const STORAGE_CONFIG = {
   avatar: {
-    bucket: STORAGE_BUCKETS.AVATARS,
+    bucket: STORAGE_BUCKETS.IMAGES,
+    folder: "avatars",
 
     maxFileSize: 2 * 1024 * 1024, // 2 MB
 
@@ -55,7 +73,8 @@ export const STORAGE_CONFIG = {
   },
 
   qrLogo: {
-    bucket: STORAGE_BUCKETS.QR_LOGOS,
+    bucket: STORAGE_BUCKETS.IMAGES,
+    folder: "qr-code",
 
     maxFileSize: 2 * 1024 * 1024, // 2 MB
 
@@ -118,6 +137,17 @@ export function getFileExtension(
   }
 
   return parts.at(-1) ?? "";
+}
+
+// ============================================================
+// HELPER — BUILD OBJECT PATH (folder + filename)
+// ============================================================
+
+function buildObjectPath(
+  folder: string,
+  fileName: string
+): string {
+  return `${folder}/${fileName}`;
 }
 
 // ============================================================
@@ -269,6 +299,11 @@ export async function uploadAvatar(
       validation.extension
     );
 
+  const objectPath = buildObjectPath(
+    STORAGE_CONFIG.avatar.folder,
+    fileName
+  );
+
   const bytes =
     await file.arrayBuffer();
 
@@ -282,7 +317,7 @@ export async function uploadAvatar(
       STORAGE_CONFIG.avatar.bucket
     )
     .upload(
-      fileName,
+      objectPath,
       buffer,
       {
         contentType:
@@ -312,7 +347,7 @@ export async function uploadAvatar(
   const publicUrl =
     getPublicUrl(
       STORAGE_CONFIG.avatar.bucket,
-      fileName
+      objectPath
     );
 
   if (!publicUrl) {
@@ -322,7 +357,7 @@ export async function uploadAvatar(
 
     await deleteStorageFile(
       STORAGE_CONFIG.avatar.bucket,
-      fileName
+      objectPath
     );
 
     return {
@@ -348,13 +383,13 @@ export async function uploadAvatar(
 
 export function getPublicUrl(
   bucket: string,
-  fileName: string
+  objectPath: string
 ): string | null {
   const {
     data,
   } = supabaseStorage.storage
     .from(bucket)
-    .getPublicUrl(fileName);
+    .getPublicUrl(objectPath);
 
   if (!data?.publicUrl) {
     return null;
@@ -364,8 +399,14 @@ export function getPublicUrl(
 }
 
 // ============================================================
-// HELPER — EXTRACT OBJECT NAME
+// HELPER — EXTRACT OBJECT PATH DARI PUBLIC URL
 // ============================================================
+//
+// CATATAN: sejak bucket dipecah per folder (avatars/, qr-code/),
+// objectPath di sini SAH mengandung "/" (mis. "avatars/profile-
+// <uuid>.png"). Validasi "boleh dihapus atau tidak" sekarang jadi
+// tanggung jawab isValidAvatarObject()/isValidQrLogoObject() di
+// bawah, yang mengecek folder DAN prefix nama file sekaligus.
 
 export function extractPublicObjectName(
   fileUrl: string,
@@ -382,7 +423,7 @@ export function extractPublicObjectName(
     return null;
   }
 
-  const objectName =
+  const objectPath =
     decodeURIComponent(
       fileUrl.slice(
         expectedPrefix.length
@@ -390,13 +431,13 @@ export function extractPublicObjectName(
     );
 
   if (
-    !objectName ||
-    objectName.includes("/")
+    !objectPath ||
+    objectPath.includes("..")
   ) {
     return null;
   }
 
-  return objectName;
+  return objectPath;
 }
 
 // ============================================================
@@ -404,11 +445,14 @@ export function extractPublicObjectName(
 // ============================================================
 
 export function isValidAvatarObject(
-  fileName: string
+  objectPath: string
 ): boolean {
+  const expectedPrefix =
+    `${STORAGE_CONFIG.avatar.folder}/profile-`;
+
   return (
-    fileName.startsWith("profile-") &&
-    fileName.length > "profile-".length
+    objectPath.startsWith(expectedPrefix) &&
+    objectPath.length > expectedPrefix.length
   );
 }
 
@@ -418,13 +462,13 @@ export function isValidAvatarObject(
 
 export async function deleteStorageFile(
   bucket: string,
-  fileName: string
+  objectPath: string
 ) {
   const {
     error,
   } = await supabaseStorage.storage
     .from(bucket)
-    .remove([fileName]);
+    .remove([objectPath]);
 
   if (error) {
     console.error(
@@ -451,13 +495,13 @@ export async function deleteStorageFile(
 export async function deleteAvatarByUrl(
   fileUrl: string
 ) {
-  const fileName =
+  const objectPath =
     extractPublicObjectName(
       fileUrl,
       STORAGE_CONFIG.avatar.bucket
     );
 
-  if (!fileName) {
+  if (!objectPath) {
     return {
       success: false as const,
       error: "URL file tidak valid.",
@@ -465,7 +509,7 @@ export async function deleteAvatarByUrl(
   }
 
   if (
-    !isValidAvatarObject(fileName)
+    !isValidAvatarObject(objectPath)
   ) {
     return {
       success: false as const,
@@ -476,7 +520,7 @@ export async function deleteAvatarByUrl(
 
   return deleteStorageFile(
     STORAGE_CONFIG.avatar.bucket,
-    fileName
+    objectPath
   );
 }
 
@@ -599,6 +643,11 @@ export async function uploadQrLogo(
       validation.extension
     );
 
+  const objectPath = buildObjectPath(
+    STORAGE_CONFIG.qrLogo.folder,
+    fileName
+  );
+
   const bytes =
     await file.arrayBuffer();
 
@@ -612,7 +661,7 @@ export async function uploadQrLogo(
       STORAGE_CONFIG.qrLogo.bucket
     )
     .upload(
-      fileName,
+      objectPath,
       buffer,
       {
         contentType:
@@ -642,13 +691,13 @@ export async function uploadQrLogo(
   const publicUrl =
     getPublicUrl(
       STORAGE_CONFIG.qrLogo.bucket,
-      fileName
+      objectPath
     );
 
   if (!publicUrl) {
     await deleteStorageFile(
       STORAGE_CONFIG.qrLogo.bucket,
-      fileName
+      objectPath
     );
 
     return {
@@ -673,11 +722,14 @@ export async function uploadQrLogo(
 // ============================================================
 
 export function isValidQrLogoObject(
-  fileName: string
+  objectPath: string
 ): boolean {
+  const expectedPrefix =
+    `${STORAGE_CONFIG.qrLogo.folder}/qr-logo-`;
+
   return (
-    fileName.startsWith("qr-logo-") &&
-    fileName.length > "qr-logo-".length
+    objectPath.startsWith(expectedPrefix) &&
+    objectPath.length > expectedPrefix.length
   );
 }
 
@@ -688,13 +740,13 @@ export function isValidQrLogoObject(
 export async function deleteQrLogoByUrl(
   fileUrl: string
 ) {
-  const fileName =
+  const objectPath =
     extractPublicObjectName(
       fileUrl,
       STORAGE_CONFIG.qrLogo.bucket
     );
 
-  if (!fileName) {
+  if (!objectPath) {
     return {
       success: false as const,
       error: "URL file tidak valid.",
@@ -702,7 +754,7 @@ export async function deleteQrLogoByUrl(
   }
 
   if (
-    !isValidQrLogoObject(fileName)
+    !isValidQrLogoObject(objectPath)
   ) {
     return {
       success: false as const,
@@ -713,7 +765,7 @@ export async function deleteQrLogoByUrl(
 
   return deleteStorageFile(
     STORAGE_CONFIG.qrLogo.bucket,
-    fileName
+    objectPath
   );
 }
 
