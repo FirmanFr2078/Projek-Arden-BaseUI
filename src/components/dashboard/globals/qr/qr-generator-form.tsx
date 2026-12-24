@@ -38,6 +38,7 @@ type QRGeneratorFormProps = {
     value: QRSettings[K],
   ) => void
   onResetCustomColors: () => void
+  onSyncCustomColorsToGlobal: () => void
   onSelectLogo: (file: File) => void
   onRemoveLogo: () => void
   onSave: () => void
@@ -77,6 +78,7 @@ export function QRGeneratorForm({
   isDraftModified,
   onChange,
   onResetCustomColors,
+  onSyncCustomColorsToGlobal,
   onSelectLogo,
   onRemoveLogo,
   onSave,
@@ -374,7 +376,9 @@ export function QRGeneratorForm({
 
                     onChange("isCustomColor", enabled)
 
-                    if (!enabled) {
+                    if (enabled) {
+                      onSyncCustomColorsToGlobal()
+                    } else {
                       onResetCustomColors()
                     }
                   }}
@@ -538,7 +542,7 @@ export function QRGeneratorForm({
               min={0}
               max={30}
               value={settings.iconMargin}
-              disabled={disabled}
+              disabled={disabled || !displayedIcon}
               onChange={(event) =>
                 onChange(
                   "iconMargin",
@@ -547,6 +551,36 @@ export function QRGeneratorForm({
               }
               className={inputClass}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="block text-[11.5px] font-medium text-muted-foreground">
+              Logo Scale
+            </Label>
+
+            <Select
+              value={settings.imageSize.toString()}
+              onValueChange={(value) =>
+                onChange("imageSize", Number(value))
+              }
+              disabled={disabled || !displayedIcon}
+            >
+              <SelectTrigger className={triggerClass}>
+                <SelectValue />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="0.2">
+                  Small (20%)
+                </SelectItem>
+                <SelectItem value="0.4">
+                  Medium (40%)
+                </SelectItem>
+                <SelectItem value="0.6">
+                  Large (60%)
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>

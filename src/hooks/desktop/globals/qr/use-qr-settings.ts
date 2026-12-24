@@ -112,10 +112,30 @@ export function useQrSettings() {
       field: K,
       value: QRSettings[K],
     ) => {
-      setSettings((current) => ({
-        ...current,
-        [field]: value,
-      }))
+      setSettings((current) => {
+        const next = {
+          ...current,
+          [field]: value,
+        }
+
+        // Saat Advanced Colors MATI, Global QR Color adalah
+        // satu-satunya sumber warna — jadi tiap kali itu diubah,
+        // 3 warna bagian (main/outer/inner) ikut disinkronkan
+        // langsung di draft. Tanpa ini, preview "berkedip" (re-
+        // render jalan karena qrColor berubah) tapi warnanya gak
+        // ikut berubah, karena mesin render baca mainDotColor/
+        // cornerSquareColor/cornerDotColor — bukan qrColor.
+        if (
+          field === "qrColor" &&
+          !current.isCustomColor
+        ) {
+          next.mainDotColor = value as string
+          next.cornerSquareColor = value as string
+          next.cornerDotColor = value as string
+        }
+
+        return next
+      })
     },
     [],
   )
@@ -124,6 +144,15 @@ export function useQrSettings() {
     setSettings((current) => ({
       ...current,
       isCustomColor: false,
+      mainDotColor: current.qrColor,
+      cornerSquareColor: current.qrColor,
+      cornerDotColor: current.qrColor,
+    }))
+  }, [])
+
+  const syncCustomColorsToGlobal = useCallback(() => {
+    setSettings((current) => ({
+      ...current,
       mainDotColor: current.qrColor,
       cornerSquareColor: current.qrColor,
       cornerDotColor: current.qrColor,
@@ -272,6 +301,7 @@ export function useQrSettings() {
       logoRemoved,
     updateField,
     resetCustomColors,
+    syncCustomColorsToGlobal,
     selectLogo,
     removeLogo,
     saveSettings,

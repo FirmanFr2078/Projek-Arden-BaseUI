@@ -58,6 +58,7 @@ export function QRGeneratorView() {
               isDraftModified={qr.isDraftModified}
               onChange={qr.updateField}
               onResetCustomColors={qr.resetCustomColors}
+              onSyncCustomColorsToGlobal={qr.syncCustomColorsToGlobal}
               onSelectLogo={qr.selectLogo}
               onRemoveLogo={qr.removeLogo}
               onSave={qr.saveSettings}
