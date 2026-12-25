@@ -448,7 +448,7 @@ export function QRGeneratorForm({
           Branding & Data
         </SectionHeading>
 
-        <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
             <Label className="block text-[11.5px] font-medium text-muted-foreground">
               Logo
@@ -598,9 +598,12 @@ export function QRGeneratorForm({
             }
           />
           <span className="text-sm">
-            Clear dots behind logo
+            Hide QR dots behind logo
           </span>
         </label>
+        <p className="mt-1.5 pl-7 text-[11px] text-muted-foreground">
+          Kalau dimatikan, titik-titik QR tetap digambar menembus di belakang logo.
+        </p>
       </div>
 
       {/* =========================================================
