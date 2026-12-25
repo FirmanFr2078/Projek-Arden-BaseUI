@@ -186,6 +186,13 @@ const ROUTE_POLICIES: readonly {
     },
   },
   {
+    pathPrefix: "/dashboard/phases",
+    policy: {
+      capability: "menstruation.view",
+      surface: "desktop",
+    },
+  },
+  {
     pathPrefix: "/go",
     policy: {
       capability: "attendance.record",

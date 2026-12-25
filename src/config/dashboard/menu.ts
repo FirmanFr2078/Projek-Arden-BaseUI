@@ -106,7 +106,7 @@ export const DASHBOARD_MENU_GROUPS: readonly DashboardNavigationGroup[] = [
         title: "Phases",
         href: "/dashboard/phases",
         icon: Waves,
-        capability: "dashboard.view",
+        capability: "menstruation.view",
         previewRoles: ["Admin"],
       },
       {
