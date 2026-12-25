@@ -36,9 +36,9 @@ function toSafeSettings(row: MenstrualSettingsRow) {
 export class MenstrualService {
   static async getSettings(): Promise<MenstrualPhaseSettings> {
     const row = await prisma.tbl_menstruation_settings.upsert({
-      where: { id_setting: 1n },
+      where: { id_setting: BigInt(1) },
       update: {},
-      create: { id_setting: 1n },
+      create: { id_setting: BigInt(1) },
     })
 
     return toMenstrualSettings(row)
@@ -52,13 +52,13 @@ export class MenstrualService {
 
     return prisma.$transaction(async (database) => {
       const previousRow = await database.tbl_menstruation_settings.upsert({
-        where: { id_setting: 1n },
+        where: { id_setting: BigInt(1) },
         update: {},
-        create: { id_setting: 1n },
+        create: { id_setting: BigInt(1) },
       })
 
       const updatedRow = await database.tbl_menstruation_settings.update({
-        where: { id_setting: 1n },
+        where: { id_setting: BigInt(1) },
         data: {
           min_duration: nextSettings.minDuration,
           standard_duration: nextSettings.standardDuration,
