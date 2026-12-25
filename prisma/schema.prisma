@@ -84,11 +84,24 @@ model tbl_attendance {
 }
 
 model tbl_menstruation_settings {
-  id_setting        BigInt @id @default(autoincrement())
-  min_duration      Int?   @default(5)
-  standard_duration Int?   @default(7)
-  max_duration      Int?   @default(10)
-  over_limit        Int?   @default(30)
+  id_setting BigInt @id @default(autoincrement())
+
+  // Ambang durasi haid dalam hari. Nilai bisa diisi manual (saat
+  // reference_source = "custom") atau otomatis terisi dari preset
+  // saat admin memilih salah satu referensi di bawah.
+  min_duration      Int? @default(5)
+  standard_duration Int? @default(7)
+  max_duration      Int? @default(10)
+
+  // Plafon INPUT tetap 30 hari (divalidasi di hook, bukan di sini)
+  // supaya referensi "custom" tetap bisa diisi sampai 30. Default baris
+  // baru memakai 15 (batas maksimal mazhab Syafi'i), bukan plafon itu
+  // sendiri.
+  over_limit Int? @default(15)
+
+  // Referensi yang sedang dipakai: syafii | hanafi | maliki | medis | custom.
+  // "custom" berarti 4 angka di atas murni input manual admin, bukan dari preset.
+  reference_source String @default("syafii") @db.VarChar(20)
 }
 
 model tbl_prayers {
