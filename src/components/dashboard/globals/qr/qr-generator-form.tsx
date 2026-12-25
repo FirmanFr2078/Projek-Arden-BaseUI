@@ -12,8 +12,8 @@ import type { LucideIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { NumberStepper } from "@/components/ui/number-stepper"
 import {
   Select,
   SelectContent,
@@ -448,7 +448,7 @@ export function QRGeneratorForm({
           Branding & Data
         </SectionHeading>
 
-        <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div className="space-y-2">
             <Label className="block text-[11.5px] font-medium text-muted-foreground">
               Logo
@@ -488,39 +488,36 @@ export function QRGeneratorForm({
                 </div>
               )}
 
-              <div
+              <label
+                htmlFor="qr-logo-file-input"
                 className={cn(
                   inputClass,
-                  "flex flex-1 items-center px-1",
-                  disabled && "pointer-events-none opacity-60",
+                  "flex flex-1 items-center justify-center gap-2 text-[12px] font-semibold text-foreground",
+                  disabled
+                    ? "pointer-events-none cursor-not-allowed opacity-60"
+                    : "cursor-pointer hover:border-foreground/30",
                 )}
               >
-                <input
-                  type="file"
-                  accept="image/png, image/jpeg, image/webp, image/svg+xml"
-                  disabled={disabled}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0]
+                <ImageIcon className="size-3.5 text-muted-foreground" />
+                {displayedIcon ? "Change Logo" : "Choose File"}
+              </label>
 
-                    if (file) {
-                      onSelectLogo(file)
-                    }
+              <input
+                id="qr-logo-file-input"
+                type="file"
+                accept="image/png, image/jpeg, image/webp, image/svg+xml"
+                disabled={disabled}
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
 
-                    event.target.value = ""
-                  }}
-                  className={cn(
-                    "w-full text-[11px] text-muted-foreground",
-                    "file:mr-3 file:h-7 file:rounded-md file:border-0",
-                    "file:bg-foreground/5 file:px-3 file:text-foreground",
-                    "file:font-semibold file:transition-colors",
-                    "hover:file:bg-foreground/10",
-                    "focus:outline-none",
-                    disabled
-                      ? "cursor-not-allowed file:cursor-not-allowed"
-                      : "cursor-pointer file:cursor-pointer",
-                  )}
-                />
-              </div>
+                  if (file) {
+                    onSelectLogo(file)
+                  }
+
+                  event.target.value = ""
+                }}
+                className="sr-only"
+              />
             </div>
 
             <p className="text-[11px] text-muted-foreground">
@@ -537,19 +534,14 @@ export function QRGeneratorForm({
               Icon Margin
             </Label>
 
-            <Input
-              type="number"
+            <NumberStepper
+              value={settings.iconMargin}
               min={0}
               max={30}
-              value={settings.iconMargin}
               disabled={disabled || !displayedIcon}
-              onChange={(event) =>
-                onChange(
-                  "iconMargin",
-                  Number(event.target.value),
-                )
+              onChange={(value) =>
+                onChange("iconMargin", value)
               }
-              className={inputClass}
             />
           </div>
 

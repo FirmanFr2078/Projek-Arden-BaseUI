@@ -253,6 +253,48 @@ export class QREngine {
     })
   }
 
+  /**
+   * Export QR pada UKURAN BERAPA PUN, independen dari ukuran
+   * instance preview yang sedang tampil di layar (this.qr).
+   *
+   * Dipakai khusus tombol Export: kualitas file yang didownload
+   * tidak pernah ikut kekecilan hanya karena preview di layar
+   * sengaja dibuat kecil untuk hemat render.
+   *
+   * Instance QR baru dibuat sementara untuk sekali download,
+   * lalu dibuang — TIDAK menggantikan this.qr milik preview.
+   */
+  async exportAtSize(
+    format: QRFormat,
+    size: QRRenderSize,
+    name = "ARDEN-QRCode",
+  ) {
+    if (!this.currentPayload) {
+      throw new Error(
+        "Belum ada payload QR untuk diexport.",
+      )
+    }
+
+    const settings =
+      this.currentSettings ??
+      (await QREngine.getMasterSettings())
+
+    const options = buildQrRendererOptions(
+      this.currentPayload,
+      settings,
+      size,
+    )
+
+    const exportInstance = new QRCodeStyling(
+      options,
+    )
+
+    await exportInstance.download({
+      name,
+      extension: format,
+    })
+  }
+
   destroy() {
     if (this.container) {
       this.container.innerHTML = ""

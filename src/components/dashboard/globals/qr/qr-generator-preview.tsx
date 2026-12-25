@@ -15,6 +15,13 @@ import {
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { createQREngine } from "@/lib/qr-engine"
 import { cn } from "@/lib/utils"
 import type { QRSettings } from "@/types/qr"
@@ -24,6 +31,19 @@ type QRGeneratorPreviewProps = {
   isLoading: boolean
   payload?: string
 }
+
+// Ukuran EXPORT (file yang didownload), terpisah total dari
+// ukuran preview di layar (tetap 240x240, lihat engineRef di
+// bawah). Studio sengaja tetap kecil biar ringan dipakai edit;
+// file yang didownload tidak boleh ikut kekecilan karena itu.
+const QR_EXPORT_SIZES = [
+  { label: "Small — 512px", value: 512 },
+  { label: "Medium — 1024px", value: 1024 },
+  { label: "Large — 2048px", value: 2048 },
+] as const
+
+type QrExportSizeValue =
+  (typeof QR_EXPORT_SIZES)[number]["value"]
 
 export function QRGeneratorPreview({
   settings,
@@ -35,6 +55,11 @@ export function QRGeneratorPreview({
   // QR Configuration.
   const [previewPayload, setPreviewPayload] =
     useState(payload)
+
+  // Default ukuran export: paling tajam (Large). User tetap bisa
+  // pilih yang lebih kecil kalau memang itu kebutuhannya.
+  const [exportSize, setExportSize] =
+    useState<QrExportSizeValue>(2048)
 
   const containerRef =
     useRef<HTMLDivElement | null>(null)
@@ -155,10 +180,23 @@ export function QRGeneratorPreview({
     const engine = engineRef.current
 
     try {
-      await engine.download(format)
+      // Sengaja pakai exportAtSize(), BUKAN download() lama.
+      // download() lama cuma mengekspor apa yang sedang tampil di
+      // preview (240x240) — selalu kekecilan untuk cetak.
+      // exportAtSize() membuat instance terpisah, jadi ukuran
+      // file yang didownload sepenuhnya independen dari ukuran
+      // preview di layar.
+      await engine.exportAtSize(
+        format,
+        {
+          width: exportSize,
+          height: exportSize,
+        },
+        "ARDEN-QRCode",
+      )
 
       toast.success(
-        `QR Code downloaded as ${format.toUpperCase()}.`,
+        `QR Code downloaded as ${format.toUpperCase()} (${exportSize}px).`,
         { duration: 1800 },
       )
     } catch (error) {
@@ -265,6 +303,38 @@ export function QRGeneratorPreview({
           <RotateCcw className="mr-1.5 size-3.5 text-muted-foreground group-hover:text-red-400" />
           Reset
         </Button>
+      </div>
+
+      {/* EXPORT SIZE — HANYA berlaku untuk file yang didownload di
+          bawah ini. Tidak menyentuh pengaturan Studio/Master
+          Settings sama sekali. */}
+      <div className="flex w-full items-center justify-between gap-3 rounded-lg border border-border/40 bg-muted/10 px-3 py-2">
+        <span className="text-[11px] font-semibold text-muted-foreground">
+          Export size
+        </span>
+
+        <Select
+          value={String(exportSize)}
+          onValueChange={(value) =>
+            setExportSize(
+              Number(value) as QrExportSizeValue,
+            )
+          }
+        >
+          <SelectTrigger className="h-7 w-35 text-[11px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {QR_EXPORT_SIZES.map((option) => (
+              <SelectItem
+                key={option.value}
+                value={String(option.value)}
+              >
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="grid w-full grid-cols-2 gap-3">
