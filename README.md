@@ -189,6 +189,7 @@ arden-v.4
 │  │     ├─ dialog.tsx
 │  │     ├─ dropdown-menu.tsx
 │  │     ├─ input.tsx
+│  │     ├─ item.tsx
 │  │     ├─ label.tsx
 │  │     ├─ number-stepper.tsx
 │  │     ├─ progress.tsx
@@ -199,6 +200,7 @@ arden-v.4
 │  │     ├─ sidebar.tsx
 │  │     ├─ skeleton.tsx
 │  │     ├─ sonner.tsx
+│  │     ├─ switch.tsx
 │  │     ├─ table.tsx
 │  │     ├─ tabs.tsx
 │  │     └─ tooltip.tsx
