@@ -1,18 +1,19 @@
 "use client"
 
-import { useState } from "react"
 import {
   AlertCircleIcon,
   CalendarCheck2,
   CalendarClock,
   CalendarRange,
-  ChevronDown,
+  CheckCircle2,
   Clock,
+  Lightbulb,
+  Save,
   Waves,
 } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { NumberStepper } from "@/components/ui/number-stepper"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
@@ -25,13 +26,14 @@ const REFERENCE_OPTIONS: { value: FlowReferenceSource; label: string; descriptio
   { value: "hanafi", ...FLOW_REFERENCE_PRESETS.hanafi },
   { value: "maliki", ...FLOW_REFERENCE_PRESETS.maliki },
   { value: "medis", ...FLOW_REFERENCE_PRESETS.medis },
-  {
-    value: "custom",
-    label: "Custom",
-    description: "Isi 4 angka sendiri sesuai kebijakan institusi. Plafon tetap 30 hari.",
-  },
 ]
 
+/**
+ * 1 rumus dipakai rata untuk KE-4 segmen (termasuk Over) — tidak
+ * ada cabang "≥" khusus. Over sekarang dijamin selalu punya
+ * minimal 1 hari (lihat cascadeOrdering di hook), jadi start<=end
+ * selalu benar dan fungsi ini tidak akan lagi balikin null untuk Over.
+ */
 function formatRange(start: number, end: number) {
   if (start > end) return null
   return start === end ? `Hari ${start}` : `${start}-${end} Hari`
@@ -40,20 +42,7 @@ function formatRange(start: number, end: number) {
 export function FlowView() {
   const flow = useFlowSettings()
   const { minDuration, standardDuration, maxDuration, overLimit, referenceSource } = flow.settings
-
   const isCustom = referenceSource === "custom"
-
-  // null = belum pernah disentuh manual → ikut otomatis (terbuka
-  // kalau referensinya "custom", tertutup kalau mazhab/medis).
-  // Begitu user klik togglenya sendiri, nilai eksplisit ini yang
-  // menang sampai user pilih referensi lain (lihat selectReference
-  // di bawah, yang mereset ini balik ke null).
-  const [manualAdjustmentOverride, setManualAdjustmentOverride] = useState<boolean | null>(null)
-  const isAdjustmentOpen = manualAdjustmentOverride ?? isCustom
-
-  const [isReferenceListOpen, setIsReferenceListOpen] = useState(false)
-
-  const activeReference = REFERENCE_OPTIONS.find((option) => option.value === referenceSource)!
 
   const total = overLimit || 1
   const segments = [
@@ -61,7 +50,7 @@ export function FlowView() {
       label: "Minimum",
       days: minDuration,
       textClassName: "text-sky-600 dark:text-sky-400",
-      barClassName: "bg-sky-500",
+      barClassName: "bg-sky-500/60",
       icon: CalendarRange,
       range: formatRange(1, minDuration),
     },
@@ -69,7 +58,7 @@ export function FlowView() {
       label: "Standard",
       days: standardDuration - minDuration,
       textClassName: "text-emerald-600 dark:text-emerald-400",
-      barClassName: "bg-emerald-500",
+      barClassName: "bg-emerald-500/60",
       icon: CalendarCheck2,
       range: formatRange(minDuration + 1, standardDuration),
     },
@@ -77,7 +66,7 @@ export function FlowView() {
       label: "Maximum",
       days: maxDuration - standardDuration,
       textClassName: "text-amber-600 dark:text-amber-400",
-      barClassName: "bg-amber-500",
+      barClassName: "bg-amber-500/60",
       icon: CalendarClock,
       range: formatRange(standardDuration + 1, maxDuration),
     },
@@ -85,9 +74,9 @@ export function FlowView() {
       label: "Over",
       days: overLimit - maxDuration,
       textClassName: "text-rose-600 dark:text-rose-400",
-      barClassName: "bg-rose-500",
+      barClassName: "bg-rose-500/60",
       icon: Clock,
-      range: `\u2265 ${maxDuration + 1} Hari`,
+      range: formatRange(maxDuration + 1, overLimit),
     },
   ] as const
 
@@ -122,183 +111,222 @@ export function FlowView() {
           </div>
         ) : null}
 
-        {/* ===== Algorithm Simulation ===== */}
-        <div className="flex items-center gap-2 text-[13px] font-bold">
-          <Waves className="size-4 text-muted-foreground" />
-          Algorithm Simulation
-        </div>
-
-        {flow.isLoading ? (
-          <div className="mt-4 space-y-3">
-            <Skeleton className="h-2.5 w-full rounded-full" />
-            <div className="flex w-full justify-between">
-              <Skeleton className="h-8 w-16" />
-              <Skeleton className="h-8 w-16" />
-              <Skeleton className="h-8 w-16" />
-              <Skeleton className="h-8 w-16" />
-            </div>
+        {/*
+          Pas masih loading, SELURUH isi di bawah ini dikunci total:
+          pointer-events-none mematikan klik DAN hover (border/bg hover
+          jadi nggak ikut menyala). Kursor sengaja TIDAK diubah —
+          biar tetap kursor biasa, cuma memang nggak merespons apa-apa.
+        */}
+        <div className={cn(flow.isLoading && "pointer-events-none select-none")}>
+          {/* ===== Algorithm Simulation ===== */}
+          <div className="flex items-center gap-2 text-[13px] font-bold">
+            <Waves className="size-4 text-muted-foreground" />
+            Algorithm Simulation
           </div>
-        ) : (
-          <div className="mt-4 space-y-2">
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted transition-all duration-500">
-              {segments.map((segment) => (
-                <div
-                  key={segment.label}
-                  className={cn(segment.barClassName, "transition-all duration-500")}
-                  style={{ width: `${Math.max(0, (segment.days / total) * 100)}%` }}
-                />
-              ))}
-            </div>
-
-            <div className="flex w-full text-[11px]">
-              {segments.map((segment, index) => (
-                <div
-                  key={segment.label}
-                  style={{
-                    flexBasis: `${Math.max(0, (segment.days / total) * 100)}%`,
-                  }}
-                  className={cn(
-                    "flex min-w-0 flex-col gap-0.5",
-                    index === 0 && "items-start text-left",
-                    index === segments.length - 1 && "items-end text-right",
-                    index > 0 && index < segments.length - 1 && "items-center text-center",
-                  )}
-                >
-                  <span className={cn("font-bold", segment.textClassName)}>{segment.label}</span>
-                  <span className="text-muted-foreground">{segment.range}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ===== Toggle: Nilai Ambang Batas ===== */}
-        <button
-          type="button"
-          onClick={() => setManualAdjustmentOverride(!isAdjustmentOpen)}
-          className="mt-6 flex w-full items-center justify-between rounded-2xl border border-border/50 bg-muted/5 p-4 text-left transition-colors hover:border-foreground/20"
-        >
-          <div>
-            <p className="text-[13px] font-bold">Nilai Ambang Batas</p>
-            <p className="text-[11px] text-muted-foreground">
-              Atur jika ingin langsung melakukan penyesuaian.
-            </p>
-          </div>
-
-          <span
-            className={cn(
-              "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-300",
-              isAdjustmentOpen ? "bg-primary" : "bg-muted-foreground/30",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 size-4 rounded-full bg-background shadow transition-transform duration-300",
-                isAdjustmentOpen ? "translate-x-4.5" : "translate-x-0.5",
-              )}
-            />
-          </span>
-        </button>
-
-        {/* ===== 4 kartu parameter (muncul kalau toggle di atas ON) ===== */}
-        {isAdjustmentOpen ? (
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {segments.map((segment) => {
-              const field = fieldOf(segment.label)
-              const value = flow.settings[field]
-
-              return (
-                <div
-                  key={segment.label}
-                  className="flex flex-col items-center gap-3 rounded-2xl border border-border/50 bg-background/40 p-4"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <segment.icon className={cn("size-4", segment.textClassName)} />
-                    <span className="text-[13px] font-bold">{segment.label}</span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <NumberStepper
-                      value={value}
-                      min={1}
-                      max={FLOW_OVER_LIMIT_CEILING}
-                      disabled={flow.isLoading || !isCustom}
-                      onChange={(next) => flow.updateCustomField(field, next)}
-                    />
-                    <span className="text-[12px] text-muted-foreground">hari</span>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        ) : null}
-
-        {/* ===== Referensi: list kartu, bukan dropdown ===== */}
-        <div className="mt-6 space-y-2">
-          <p className="text-[13px] font-bold">Referensi</p>
 
           {flow.isLoading ? (
-            <Skeleton className="h-16.5 w-full rounded-2xl" />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsReferenceListOpen((open) => !open)}
-              className="flex w-full items-center justify-between rounded-2xl border border-border/50 bg-muted/5 p-4 text-left transition-colors hover:border-foreground/20"
-            >
-              <div>
-                <p className="text-[13px] font-bold">{activeReference.label}</p>
-                <p className="text-[11px] text-muted-foreground">{activeReference.description}</p>
+            <div className="mt-4 space-y-3">
+              <Skeleton className="h-1.5 w-full rounded-full" />
+              <div className="flex w-full justify-between">
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-8 w-16" />
               </div>
-              <ChevronDown
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3">
+              <div className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-muted p-0.5 transition-all duration-500">
+                {segments.map((segment) => (
+                  <div
+                    key={segment.label}
+                    className={cn(segment.barClassName, "rounded-full transition-all duration-500")}
+                    style={{ width: `${Math.max(0, (segment.days / total) * 100)}%` }}
+                  />
+                ))}
+              </div>
+
+              <div className="flex w-full gap-1">
+                {segments.map((segment) => (
+                  <div
+                    key={segment.label}
+                    style={{ width: `${Math.max(0, (segment.days / total) * 100)}%` }}
+                    className="flex min-w-max flex-col items-center text-center"
+                  >
+                    <span className={cn("text-[12px] font-bold", segment.textClassName)}>
+                      {segment.label}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">{segment.range}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ===== Switch: Nilai Ambang Batas (= mode Custom) ===== */}
+          <button
+            type="button"
+            disabled={flow.isLoading}
+            onClick={() => flow.selectReference(isCustom ? "syafii" : "custom")}
+            className="mt-6 flex w-full items-center justify-between gap-4 rounded-2xl border border-border/50 bg-muted/5 p-4 text-left transition-colors hover:border-foreground/20 disabled:pointer-events-none disabled:opacity-50"
+          >
+            <div>
+              <p className="text-[13px] font-bold">Nilai Ambang Batas</p>
+              <p className="text-[11px] text-muted-foreground">
+                Default mengikuti referensi ahli di bawah. Aktifkan untuk mengatur Minimum,
+                Standard, Maximum, dan Over secara manual.
+              </p>
+            </div>
+
+            <span
+              className={cn(
+                "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-500",
+                isCustom ? "bg-primary" : "bg-muted-foreground/30",
+              )}
+            >
+              <span
                 className={cn(
-                  "size-4 shrink-0 text-muted-foreground transition-transform duration-300",
-                  isReferenceListOpen && "rotate-180",
+                  "absolute top-0.5 size-4 rounded-full bg-background shadow transition-transform duration-500",
+                  isCustom ? "translate-x-4.5" : "translate-x-0.5",
                 )}
               />
-            </button>
+            </span>
+          </button>
+
+          {/* ===== Crossfade: list Referensi Ahli <-> 4 kartu input manual ===== */}
+          {flow.isLoading ? (
+            <Skeleton className="mt-4 h-40 w-full rounded-2xl" />
+          ) : (
+            <div className="relative mt-4 grid">
+              <div
+                className={cn(
+                  "col-start-1 row-start-1 grid transition-[grid-template-rows,opacity] duration-500 ease-in-out",
+                  isCustom
+                    ? "pointer-events-none grid-rows-[0fr] opacity-0"
+                    : "grid-rows-[1fr] opacity-100",
+                )}
+              >
+                <div className="overflow-hidden">
+                  <p className="mb-2 text-[13px] font-bold">Referensi Ahli</p>
+                  <div className="space-y-1">
+                    {REFERENCE_OPTIONS.map((option) => (
+                      <label
+                        key={option.value}
+                        className="flex cursor-pointer items-start gap-3 rounded-xl p-3 transition-colors hover:bg-muted/40"
+                      >
+                        <Checkbox
+                          checked={referenceSource === option.value}
+                          onCheckedChange={() => flow.selectReference(option.value)}
+                          className="mt-0.5"
+                        />
+                        <span className="flex flex-col">
+                          <span className="text-[13px] font-bold">{option.label}</span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {option.description}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={cn(
+                  "col-start-1 row-start-1 grid transition-[grid-template-rows,opacity] duration-500 ease-in-out",
+                  isCustom
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "pointer-events-none grid-rows-[0fr] opacity-0",
+                )}
+              >
+                <div className="overflow-hidden">
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                    {segments.map((segment) => {
+                      const field = fieldOf(segment.label)
+                      const value = flow.settings[field]
+
+                      return (
+                        <div
+                          key={segment.label}
+                          className="flex flex-col items-center gap-3 rounded-2xl border border-border/50 bg-background/40 p-4"
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <segment.icon className={cn("size-4", segment.textClassName)} />
+                            <span className="text-[13px] font-bold">{segment.label}</span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <NumberStepper
+                              value={value}
+                              min={1}
+                              max={FLOW_OVER_LIMIT_CEILING}
+                              disabled={flow.isLoading}
+                              onChange={(next) => flow.updateCustomField(field, next)}
+                            />
+                            <span className="text-[12px] text-muted-foreground">hari</span>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
 
-          {isReferenceListOpen ? (
-            <div className="space-y-1.5 rounded-2xl border border-border/50 p-1.5">
-              {REFERENCE_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => {
-                    flow.selectReference(option.value)
-                    setManualAdjustmentOverride(null)
-                    setIsReferenceListOpen(false)
-                  }}
+          {/* ===== status & simpan ===== */}
+          {flow.isLoading ? (
+            <Skeleton className="mt-6 h-18 w-full rounded-xl" />
+          ) : (
+            <div
+              className={cn(
+                "mt-6 flex flex-col justify-between gap-4 rounded-xl border p-4 transition-colors duration-500 sm:flex-row sm:items-center",
+                flow.isDraftModified
+                  ? "border-primary/20 bg-primary/5"
+                  : "border-border/40 bg-muted/5",
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <div
                   className={cn(
-                    "flex w-full flex-col gap-0.5 rounded-xl p-3 text-left transition-colors",
-                    option.value === referenceSource
+                    "rounded-lg p-2",
+                    flow.isDraftModified
                       ? "bg-primary/10 text-primary"
-                      : "hover:bg-muted/40",
+                      : "border bg-background",
                   )}
                 >
-                  <span className="text-[13px] font-bold">{option.label}</span>
-                  <span className="text-[11px] text-muted-foreground">{option.description}</span>
-                </button>
-              ))}
+                  {flow.isDraftModified ? (
+                    <Lightbulb className="size-4 animate-pulse" />
+                  ) : (
+                    <CheckCircle2 className="size-4" />
+                  )}
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold">
+                    {flow.isDraftModified ? "Unsaved changes" : "Configuration saved"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {flow.isDraftModified
+                      ? "Simpan untuk memperbarui ambang Flow."
+                      : "Pengaturan Flow sudah tersinkronisasi."}
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                disabled={
+                  !flow.canManage || flow.isLoading || flow.isSaving || !flow.isDraftModified
+                }
+                onClick={flow.saveSettings}
+                className="h-9 rounded-lg px-4 text-[12px] font-bold"
+              >
+                <Save className="mr-2 size-3.5" />
+                {flow.isSaving ? "Saving..." : "Save Config"}
+              </Button>
             </div>
-          ) : null}
-        </div>
-
-        {/* ===== status & simpan ===== */}
-        <div className="mt-6 flex items-center justify-between">
-          {flow.isDraftModified ? (
-            <Badge variant="outline">Belum disimpan</Badge>
-          ) : (
-            <Badge variant="secondary">Tersimpan</Badge>
           )}
-
-          <Button
-            type="button"
-            disabled={!flow.canManage || flow.isLoading || flow.isSaving || !flow.isDraftModified}
-            onClick={flow.saveSettings}
-          >
-            {flow.isSaving ? "Menyimpan..." : "Simpan"}
-          </Button>
         </div>
       </div>
     </section>

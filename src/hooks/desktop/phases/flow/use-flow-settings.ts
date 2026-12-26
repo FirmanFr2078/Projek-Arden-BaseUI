@@ -15,34 +15,57 @@ import {
 
 type FlowField = "minDuration" | "standardDuration" | "maxDuration" | "overLimit"
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value))
+}
+
 /**
- * Memaksa urutan naik min < standard < max <= over setiap kali satu
- * angka diubah manual (mode "custom"). Cuma MENDORONG NAIK angka di
- * atasnya kalau sudah kelewat — tidak pernah menurunkan angka lain.
+ * Memaksa urutan ketat: min < standard < max < over <= plafon.
+ * Setiap field wajib lebih besar MINIMAL 1 dari field sebelumnya —
+ * termasuk Over, supaya segmen Over tidak pernah 0 hari (yang
+ * sebelumnya bikin labelnya kadang hilang).
+ *
+ * 2 tahap:
+ * 1. Dorong NAIK dari kiri ke kanan (field yang lebih kecil dari
+ *    field sebelumnya didorong jadi sebelumnya+1).
+ * 2. Kalau dorongan itu sampai menabrak plafon 30, tarik TURUN dari
+ *    kanan ke kiri supaya semuanya tetap muat tanpa merusak urutan
+ *    (inilah yang memperbaiki kasus over < max < std < min).
  */
-function cascadeOrdering(
-  current: FlowSettings,
-  field: FlowField,
-  value: number,
-): FlowSettings {
+function cascadeOrdering(current: FlowSettings, field: FlowField, value: number): FlowSettings {
   const next = { ...current, [field]: value }
 
-  next.minDuration = Math.max(1, Math.round(next.minDuration))
+  next.minDuration = clamp(Math.round(next.minDuration), 1, FLOW_OVER_LIMIT_CEILING)
+  next.standardDuration = clamp(Math.round(next.standardDuration), 1, FLOW_OVER_LIMIT_CEILING)
+  next.maxDuration = clamp(Math.round(next.maxDuration), 1, FLOW_OVER_LIMIT_CEILING)
+  next.overLimit = clamp(Math.round(next.overLimit), 1, FLOW_OVER_LIMIT_CEILING)
 
+  // Tahap 1: dorong naik
   if (next.standardDuration <= next.minDuration) {
     next.standardDuration = next.minDuration + 1
   }
-
   if (next.maxDuration <= next.standardDuration) {
     next.maxDuration = next.standardDuration + 1
   }
-
-  if (next.overLimit < next.maxDuration) {
-    next.overLimit = next.maxDuration
+  if (next.overLimit <= next.maxDuration) {
+    next.overLimit = next.maxDuration + 1
   }
 
+  // Tahap 2: tarik turun kalau menabrak plafon
   if (next.overLimit > FLOW_OVER_LIMIT_CEILING) {
     next.overLimit = FLOW_OVER_LIMIT_CEILING
+  }
+  if (next.maxDuration >= next.overLimit) {
+    next.maxDuration = next.overLimit - 1
+  }
+  if (next.standardDuration >= next.maxDuration) {
+    next.standardDuration = next.maxDuration - 1
+  }
+  if (next.minDuration >= next.standardDuration) {
+    next.minDuration = next.standardDuration - 1
+  }
+  if (next.minDuration < 1) {
+    next.minDuration = 1
   }
 
   return next
