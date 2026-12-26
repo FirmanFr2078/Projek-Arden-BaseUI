@@ -92,10 +92,11 @@ arden-v.4
 │  │  │  ├─ geographic
 │  │  │  │  └─ route.ts
 │  │  │  ├─ planning
-│  │  │  │  └─ route.ts
 │  │  │  ├─ qr
 │  │  │  │  ├─ logo
 │  │  │  │  │  └─ route.ts
+│  │  │  │  └─ route.ts
+│  │  │  ├─ routine
 │  │  │  │  └─ route.ts
 │  │  │  ├─ students
 │  │  │  │  ├─ export
@@ -164,7 +165,8 @@ arden-v.4
 │  │  │  │  └─ flow
 │  │  │  │     └─ flow-view.tsx
 │  │  │  ├─ planning
-│  │  │  │  └─ planning-view.tsx
+│  │  │  │  └─ routine
+│  │  │  │     └─ routine-view.tsx
 │  │  │  └─ user-avatar.tsx
 │  │  ├─ keyboard-focus-mode.tsx
 │  │  ├─ landing
@@ -222,9 +224,9 @@ arden-v.4
 │  │  ├─ class.service.ts
 │  │  ├─ flow.service.ts
 │  │  ├─ geographic.service.ts
-│  │  ├─ planning.service.ts
 │  │  ├─ presence.service.ts
 │  │  ├─ qr.service.ts
+│  │  ├─ routine.service.ts
 │  │  ├─ student-transfer.service.ts
 │  │  ├─ student.service.ts
 │  │  └─ user.service.ts
@@ -236,8 +238,8 @@ arden-v.4
 │  │  ├─ authorization-engine.ts
 │  │  ├─ flow-engine.ts
 │  │  ├─ geographic-engine.ts
-│  │  ├─ planning-engine.ts
-│  │  └─ qr-engine.ts
+│  │  ├─ qr-engine.ts
+│  │  └─ routine-engine.ts
 │  ├─ hooks
 │  │  ├─ auth
 │  │  │  ├─ use-heartbeat.ts
@@ -268,7 +270,8 @@ arden-v.4
 │  │  │  │  └─ flow
 │  │  │  │     └─ use-flow-settings.ts
 │  │  │  ├─ planning
-│  │  │  │  └─ use-planning-schedule.ts
+│  │  │  │  └─ routine
+│  │  │  │     └─ use-routine-schedule.ts
 │  │  │  ├─ use-dashboard-navigation.ts
 │  │  │  ├─ use-dashboard-preview.ts
 │  │  │  ├─ use-mobile.ts
@@ -324,10 +327,10 @@ arden-v.4
 │  │  ├─ flow.ts
 │  │  ├─ form.ts
 │  │  ├─ geographic.ts
-│  │  ├─ planning.ts
 │  │  ├─ presence.ts
 │  │  ├─ qr-code-styling.d.ts
 │  │  ├─ qr.ts
+│  │  ├─ routine.ts
 │  │  ├─ student.ts
 │  │  ├─ table.ts
 │  │  └─ user.ts

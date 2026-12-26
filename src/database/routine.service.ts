@@ -1,7 +1,7 @@
-// src/database/planning.service.ts
+// src/database/routine.service.ts
 
 import { ActivityService } from "@/database/activity.service"
-import { normalizePlanningSchedule } from "@/engine/planning-engine"
+import { normalizeRoutineSchedule } from "@/engine/routine-engine"
 import { prisma } from "@/lib/prisma"
 import type { AuthenticatedUser } from "@/types/auth"
 import {
@@ -9,7 +9,7 @@ import {
   type DailyPrayer,
   type DaySchedule,
   type WeekDay,
-} from "@/types/planning"
+} from "@/types/routine"
 
 type RoutineRow = {
   day_name: string
@@ -21,11 +21,6 @@ type RoutineRow = {
   track_isha: boolean
 }
 
-/**
- * Default jadwal awal, HANYA dipakai saat tbl_routine masih kosong
- * (instalasi baru). Nilainya sama persis dengan default v.3, jadi
- * perilaku awal sistem tidak berubah.
- */
 const DEFAULT_SCHEDULE_SOURCE: Record<
   WeekDay,
   { isActive: boolean; trackedPrayers: DailyPrayer[] }
@@ -70,16 +65,14 @@ function toDaySchedule(row: RoutineRow): DaySchedule {
   }
 }
 
-export class PlanningService {
+export class RoutineService {
   static async getSchedule(): Promise<DaySchedule[]> {
     let rows = await prisma.tbl_routine.findMany()
 
     if (rows.length === 0) {
-      // skipDuplicates: true — kalau ada request lain yang lebih
-      // dulu berhasil insert baris day_name yang sama (race
-      // condition dua GET nyaris bersamaan, umum terjadi di dev
-      // karena React Strict Mode memanggil effect dua kali),
-      // baris yang sudah ada cukup dilewati, tidak melempar error.
+      // skipDuplicates: true — aman kalau ada request GET lain
+      // yang nyaris bersamaan juga mencoba seed baris yang sama
+      // (race condition, umum terjadi karena React Strict Mode).
       await prisma.tbl_routine.createMany({
         data: WEEK_DAYS.map((day) =>
           toRow(day, DEFAULT_SCHEDULE_SOURCE[day]),
@@ -107,7 +100,7 @@ export class PlanningService {
     user: AuthenticatedUser,
     raw: unknown,
   ): Promise<DaySchedule[]> {
-    const nextSchedule = normalizePlanningSchedule(raw)
+    const nextSchedule = normalizeRoutineSchedule(raw)
 
     return prisma.$transaction(async (database) => {
       const previousRows = await database.tbl_routine.findMany()
@@ -122,6 +115,9 @@ export class PlanningService {
         })
       }
 
+      // category = domain yang TERDAMPAK config ini (Attendance),
+      // bukan nama fitur/section — pola sama persis seperti audit
+      // Flow (category: "ATTENDANCE", bukan "PHASES"/"FLOW").
       await ActivityService.create(
         {
           actor: {
@@ -130,14 +126,14 @@ export class PlanningService {
             name: user.name,
             role: user.role,
           },
-          category: "PLANNING",
-          scope: "planning.schedule",
-          action: "planning.schedule-updated",
+          category: "ATTENDANCE",
+          scope: "planning.routine",
+          action: "routine.schedule-updated",
           outcome: "SUCCESS",
           targetType: "routine",
           targetId: "weekly",
           summary:
-            "Jadwal tracking mingguan Planning diperbarui.",
+            "Jadwal tracking mingguan Routine diperbarui.",
           details: {
             before: previousRows.map((row) =>
               toDaySchedule(row as RoutineRow),

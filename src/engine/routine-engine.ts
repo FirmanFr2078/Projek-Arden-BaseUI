@@ -1,4 +1,4 @@
-// src/engine/planning-engine.ts
+// src/engine/routine-engine.ts
 
 import {
   DAILY_PRAYERS,
@@ -6,17 +6,7 @@ import {
   type DailyPrayer,
   type DaySchedule,
   type WeekDay,
-} from "@/types/planning"
-
-/**
- * ============================================================
- * PLANNING ENGINE
- * ============================================================
- *
- * Aturan murni untuk jadwal Planning (hari aktif sekolah + sholat
- * yang ditrack). Tidak menyentuh Prisma, request, maupun React.
- * ============================================================
- */
+} from "@/types/routine"
 
 const WEEK_DAY_SET = new Set<string>(WEEK_DAYS)
 const DAILY_PRAYER_SET = new Set<string>(DAILY_PRAYERS)
@@ -42,22 +32,15 @@ function normalizeTrackedPrayers(value: unknown): DailyPrayer[] {
     }
   }
 
-  // Urutan tetap mengikuti DAILY_PRAYERS, bukan urutan input,
-  // supaya tampilan chip di UI selalu konsisten.
   return DAILY_PRAYERS.filter((prayer) => unique.has(prayer))
 }
 
 /**
- * Menormalkan data jadwal mentah (dari request API atau row
- * database) menjadi tepat 7 DaySchedule, lengkap dan berurutan
- * Senin–Minggu.
- *
- * Hari yang datanya tidak valid/tidak ada di input diisi default
- * aman: non-aktif, tanpa sholat yang ditrack. Fungsi ini TIDAK
- * PERNAH melempar error — hasilnya selalu bentuk yang valid,
- * supaya UI tidak pernah menerima data rusak.
+ * Menormalkan data jadwal mentah menjadi tepat 7 DaySchedule,
+ * lengkap dan berurutan Senin–Minggu. Tidak pernah melempar error
+ * — hari yang tidak valid diisi default aman.
  */
-export function normalizePlanningSchedule(
+export function normalizeRoutineSchedule(
   raw: unknown,
 ): DaySchedule[] {
   const bySource = new Map<WeekDay, DaySchedule>()

@@ -1,12 +1,12 @@
-// src/app/api/planning/route.ts
+// src/app/api/routine/route.ts
 
-import { PlanningService } from "@/database/planning.service"
+import { RoutineService } from "@/database/routine.service"
 import { hasCapability } from "@/engine/access-engine"
 import {
   defineRoute,
   readJsonBody,
 } from "@/lib/api/define-route"
-import type { PlanningSettingsResponse } from "@/types/planning"
+import type { RoutineScheduleResponse } from "@/types/routine"
 
 export const runtime = "nodejs"
 
@@ -14,9 +14,9 @@ export const GET = defineRoute(
   {
     capability: "planning.view",
   },
-  async ({ user }): Promise<PlanningSettingsResponse> => {
+  async ({ user }): Promise<RoutineScheduleResponse> => {
     return {
-      schedule: await PlanningService.getSchedule(),
+      schedule: await RoutineService.getSchedule(),
       canManage: hasCapability(user, "planning.manage"),
     }
   },
@@ -30,7 +30,7 @@ export const PUT = defineRoute(
     const body = await readJsonBody(request)
 
     return {
-      schedule: await PlanningService.updateSchedule(
+      schedule: await RoutineService.updateSchedule(
         user,
         body,
       ),

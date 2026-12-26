@@ -1,11 +1,5 @@
-// src/types/planning.ts
+// src/types/routine.ts
 
-/**
- * Hari dalam satu minggu, urutan baku Senin–Minggu.
- *
- * Urutan ini jadi acuan render UI dan acuan sort hasil database,
- * supaya tidak tergantung urutan baris di tabel.
- */
 export const WEEK_DAYS = [
   "Monday",
   "Tuesday",
@@ -18,9 +12,6 @@ export const WEEK_DAYS = [
 
 export type WeekDay = (typeof WEEK_DAYS)[number]
 
-/**
- * Lima waktu sholat yang bisa dijadikan syarat tracking kehadiran.
- */
 export const DAILY_PRAYERS = [
   "Fajr",
   "Dhuhr",
@@ -37,7 +28,7 @@ export type DaySchedule = {
   trackedPrayers: DailyPrayer[]
 }
 
-export type PlanningSettingsResponse = {
+export type RoutineScheduleResponse = {
   schedule: DaySchedule[]
   canManage: boolean
 }

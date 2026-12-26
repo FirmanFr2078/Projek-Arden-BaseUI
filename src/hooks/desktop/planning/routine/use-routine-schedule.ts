@@ -14,11 +14,11 @@ import {
 import type {
   DailyPrayer,
   DaySchedule,
-  PlanningSettingsResponse,
+  RoutineScheduleResponse,
   WeekDay,
-} from "@/types/planning"
+} from "@/types/routine"
 
-export function usePlanningSchedule() {
+export function useRoutineSchedule() {
   const [schedule, setSchedule] =
     useState<DaySchedule[]>([])
 
@@ -43,20 +43,19 @@ export function usePlanningSchedule() {
 
     try {
       const response =
-        await apiRequest<PlanningSettingsResponse>(
-          "/api/planning",
+        await apiRequest<RoutineScheduleResponse>(
+          "/api/routine",
         )
 
       setSchedule(response.schedule)
       setSavedSchedule(response.schedule)
       setCanManage(response.canManage)
     } catch (error) {
-      const message =
+      setErrorMessage(
         error instanceof ApiClientError
           ? error.message
-          : "Jadwal Planning gagal dimuat."
-
-      setErrorMessage(message)
+          : "Jadwal Routine gagal dimuat.",
+      )
     } finally {
       setIsLoading(false)
     }
@@ -111,7 +110,7 @@ export function usePlanningSchedule() {
   const saveSchedule = useCallback(async () => {
     if (!canManage) {
       toast.error(
-        "Anda tidak memiliki izin mengubah Planning.",
+        "Anda tidak memiliki izin mengubah Routine.",
       )
       return
     }
@@ -120,8 +119,8 @@ export function usePlanningSchedule() {
 
     try {
       const response =
-        await apiRequest<PlanningSettingsResponse>(
-          "/api/planning",
+        await apiRequest<RoutineScheduleResponse>(
+          "/api/routine",
           {
             method: "PUT",
             body: schedule,
@@ -132,13 +131,13 @@ export function usePlanningSchedule() {
       setSavedSchedule(response.schedule)
 
       toast.success(
-        "Jadwal Planning berhasil disimpan.",
+        "Jadwal Routine berhasil disimpan.",
       )
     } catch (error) {
       toast.error(
         error instanceof ApiClientError
           ? error.message
-          : "Jadwal Planning gagal disimpan.",
+          : "Jadwal Routine gagal disimpan.",
       )
     } finally {
       setIsSaving(false)
