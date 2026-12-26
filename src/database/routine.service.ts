@@ -7,6 +7,7 @@ import type { AuthenticatedUser } from "@/types/auth"
 import {
   DEFAULT_ROUTINE_SCHEDULE,
   WEEK_DAYS,
+  type DailyPrayer,
   type DaySchedule,
   type WeekDay,
 } from "@/types/routine"

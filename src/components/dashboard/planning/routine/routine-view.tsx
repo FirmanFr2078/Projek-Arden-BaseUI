@@ -27,48 +27,35 @@ export function RoutineView() {
   const isBusy = routine.isLoading || routine.isSaving
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight">
-          Planning
-        </h1>
-        <p className="mt-1 text-[13px] text-primary/80">
-          Define active school days and mandatory tracking
-          routines.
+    <section className="rounded-3xl border border-border/60 bg-card shadow-lg">
+      <header className="rounded-t-3xl border-b border-border/40 bg-muted/5 p-5">
+        <div className="flex items-center gap-2 text-[16px] font-bold">
+          <CalendarRange className="size-4 text-primary" />
+          Weekly Tracking Routine
+        </div>
+
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Define active school days and mandatory prayer
+          tracking requirements.
         </p>
-      </div>
+      </header>
 
-      <section className="rounded-3xl border border-border/60 bg-card shadow-lg">
-        <header className="flex items-center gap-3 rounded-t-3xl border-b border-border/40 bg-muted/5 p-5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <CalendarRange className="size-4 text-primary" />
-          </div>
-
-          <div>
-            <div className="text-[15px] font-bold">
-              Weekly Tracking Routine
-            </div>
-            <p className="text-[12px] text-muted-foreground">
-              Configure daily attendance requirements.
-            </p>
-          </div>
-        </header>
-
+      <div className="space-y-6 p-5">
         {routine.errorMessage ? (
           <div
             role="alert"
-            className="m-5 flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+            className="flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
           >
             <AlertCircleIcon className="size-5 shrink-0" />
             <span>{routine.errorMessage}</span>
           </div>
         ) : null}
 
-        <div className="flex flex-col divide-y divide-border/30">
+        <div className="flex flex-col divide-y divide-border/40">
           {routine.schedule.map((day) => (
             <div
               key={day.day}
-              className="flex items-center gap-4 px-5 py-4"
+              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4"
             >
               <Switch
                 checked={day.isActive}
@@ -97,14 +84,12 @@ export function RoutineView() {
                 </div>
               </div>
 
-              <div className="ml-auto">
+              <div className="sm:ml-auto">
                 {day.isActive ? (
-                  <div className="flex flex-wrap justify-end gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 sm:justify-end">
                     {DAILY_PRAYERS.map((prayer) => {
                       const isTracked =
-                        day.trackedPrayers.includes(
-                          prayer,
-                        )
+                        day.trackedPrayers.includes(prayer)
 
                       return (
                         <button
@@ -139,7 +124,7 @@ export function RoutineView() {
                     })}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 rounded-full border border-dashed border-border/40 px-3 py-1.5 text-[11px] text-muted-foreground">
+                  <div className="flex items-center gap-2 rounded-full border border-dashed border-border/40 px-3 py-1.5 text-[11px] text-muted-foreground sm:ml-auto sm:w-fit">
                     <CalendarOff className="size-3.5" />
                     No tracking needed
                   </div>
@@ -151,7 +136,7 @@ export function RoutineView() {
 
         <div
           className={cn(
-            "flex flex-col justify-between gap-4 rounded-b-3xl border-t p-4 transition-colors duration-500 sm:flex-row sm:items-center",
+            "flex flex-col justify-between gap-4 rounded-xl border p-4 transition-colors duration-500 sm:flex-row sm:items-center",
             routine.isDraftModified
               ? "border-primary/20 bg-primary/5"
               : "border-border/40 bg-muted/5",
@@ -202,7 +187,7 @@ export function RoutineView() {
             {routine.isSaving ? "Saving..." : "Save Schedules"}
           </Button>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   )
 }
