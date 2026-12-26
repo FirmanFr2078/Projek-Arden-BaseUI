@@ -29,6 +29,13 @@ export function GeographicPreview({
       return
     }
 
+    // Beda dari kasus city-combobox: effect ini BENERAN
+    // mensinkronkan ke sistem eksternal (jam sungguhan), bukan
+    // menurunkan state dari props — jadi pola "adjust state during
+    // render" gak relevan di sini. Di-set langsung di awal supaya
+    // jam tampil seketika saat panel dibuka, bukan nunggu 1 detik
+    // sampai tick pertama interval.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setNow(new Date())
 
     const interval = setInterval(() => {

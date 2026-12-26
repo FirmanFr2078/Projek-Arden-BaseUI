@@ -73,7 +73,16 @@ export function CityCombobox({
 }: CityComboboxProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState(value)
+  const [prevValue, setPrevValue] = useState(value)
   const wrapperRef = useRef<HTMLDivElement | null>(null)
+
+  // Pola "adjust state during rendering" (react.dev) — bukan efek.
+  // Menyinkronkan query kalau value berubah dari LUAR (mis. reset),
+  // tanpa cascading render yang kena warning set-state-in-effect.
+  if (value !== prevValue) {
+    setPrevValue(value)
+    setQuery(value)
+  }
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -103,10 +112,6 @@ export function CityCombobox({
       )
     }
   }, [query, value])
-
-  useEffect(() => {
-    setQuery(value)
-  }, [value])
 
   const handleType = (text: string) => {
     setQuery(text)

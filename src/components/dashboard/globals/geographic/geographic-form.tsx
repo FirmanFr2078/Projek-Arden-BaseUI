@@ -49,9 +49,11 @@ export function GeographicForm({
 
         <Select
           value={settings.country}
-          onValueChange={(value) =>
-            onChange("country", value)
-          }
+          onValueChange={(value) => {
+            if (value !== null) {
+              onChange("country", value)
+            }
+          }}
           disabled={disabled}
         >
           <SelectTrigger className={triggerClass}>
@@ -88,9 +90,11 @@ export function GeographicForm({
 
         <Select
           value={settings.method}
-          onValueChange={(value) =>
-            onChange("method", value)
-          }
+          onValueChange={(value) => {
+            if (value !== null) {
+              onChange("method", value)
+            }
+          }}
           disabled={disabled}
         >
           <SelectTrigger className={triggerClass}>
