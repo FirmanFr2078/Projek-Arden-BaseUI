@@ -23,6 +23,8 @@ arden-v.4
 │  │  │  └─ migration.sql
 │  │  ├─ 20261020021307_directory_class_identity
 │  │  │  └─ migration.sql
+│  │  ├─ 20261225092930_add_menstrual_reference_source
+│  │  │  └─ migration.sql
 │  │  └─ migration_lock.toml
 │  ├─ prisma-minimal-connection-string.ts
 │  ├─ prisma-minimal.ts
@@ -63,7 +65,9 @@ arden-v.4
 │  │  │  │  ├─ globals
 │  │  │  │  │  └─ page.tsx
 │  │  │  │  ├─ loading.tsx
-│  │  │  │  └─ page.tsx
+│  │  │  │  ├─ page.tsx
+│  │  │  │  └─ phases
+│  │  │  │     └─ page.tsx
 │  │  │  └─ layout.tsx
 │  │  ├─ api
 │  │  │  ├─ auth
@@ -79,6 +83,8 @@ arden-v.4
 │  │  │  │  ├─ route.ts
 │  │  │  │  └─ [id]
 │  │  │  │     └─ route.ts
+│  │  │  ├─ menstrual
+│  │  │  │  └─ route.ts
 │  │  │  ├─ qr
 │  │  │  │  ├─ logo
 │  │  │  │  │  └─ route.ts
@@ -141,6 +147,8 @@ arden-v.4
 │  │  │  ├─ nav-group.tsx
 │  │  │  ├─ nav-role.tsx
 │  │  │  ├─ nav-user.tsx
+│  │  │  ├─ phases
+│  │  │  │  └─ phases-view.tsx
 │  │  │  └─ user-avatar.tsx
 │  │  ├─ keyboard-focus-mode.tsx
 │  │  ├─ landing
@@ -194,6 +202,7 @@ arden-v.4
 │  │  ├─ activity.service.ts
 │  │  ├─ auth.service.ts
 │  │  ├─ class.service.ts
+│  │  ├─ menstrual.service.ts
 │  │  ├─ presence.service.ts
 │  │  ├─ qr.service.ts
 │  │  ├─ student-transfer.service.ts
@@ -205,6 +214,7 @@ arden-v.4
 │  │  ├─ auth-engine.ts
 │  │  ├─ auth-session-engine.ts
 │  │  ├─ authorization-engine.ts
+│  │  ├─ menstrual-engine.ts
 │  │  └─ qr-engine.ts
 │  ├─ hooks
 │  │  ├─ auth
@@ -230,6 +240,8 @@ arden-v.4
 │  │  │  ├─ globals
 │  │  │  │  └─ qr
 │  │  │  │     └─ use-qr-settings.ts
+│  │  │  ├─ phases
+│  │  │  │  └─ use-phases-settings.ts
 │  │  │  ├─ use-dashboard-navigation.ts
 │  │  │  ├─ use-dashboard-preview.ts
 │  │  │  ├─ use-mobile.ts
@@ -264,6 +276,7 @@ arden-v.4
 │  │  │  ├─ parse-sheet.ts
 │  │  │  ├─ parse-sql.ts
 │  │  │  └─ student-template.ts
+│  │  ├─ menstrual-presets.ts
 │  │  ├─ page-guard.ts
 │  │  ├─ prisma.ts
 │  │  ├─ qr-engine.ts
@@ -280,6 +293,7 @@ arden-v.4
 │  │  ├─ class.ts
 │  │  ├─ dashboard.ts
 │  │  ├─ form.ts
+│  │  ├─ menstrual.ts
 │  │  ├─ presence.ts
 │  │  ├─ qr-code-styling.d.ts
 │  │  ├─ qr.ts
