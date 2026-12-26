@@ -80,13 +80,12 @@ export function FlowView() {
     },
   ] as const
 
-  const fieldOf = (label: (typeof segments)[number]["label"]) =>
+  const fieldOf = (label: "Minimum" | "Standard" | "Maximum") =>
     ({
       Minimum: "minDuration",
       Standard: "standardDuration",
       Maximum: "maxDuration",
-      Over: "overLimit",
-    })[label] as "minDuration" | "standardDuration" | "maxDuration" | "overLimit"
+    })[label] as "minDuration" | "standardDuration" | "maxDuration"
 
   return (
     <section className="rounded-3xl border border-border/60 bg-card shadow-lg">
@@ -167,14 +166,14 @@ export function FlowView() {
           <button
             type="button"
             disabled={flow.isLoading}
-            onClick={() => flow.selectReference(isCustom ? "syafii" : "custom")}
+            onClick={() => flow.toggleCustom()}
             className="mt-6 flex w-full items-center justify-between gap-4 rounded-2xl border border-border/50 bg-muted/5 p-4 text-left transition-colors hover:border-foreground/20 disabled:pointer-events-none disabled:opacity-50"
           >
             <div>
               <p className="text-[13px] font-bold">Nilai Ambang Batas</p>
               <p className="text-[11px] text-muted-foreground">
                 Default mengikuti referensi ahli di bawah. Aktifkan untuk mengatur Minimum,
-                Standard, Maximum, dan Over secara manual.
+                Standard, dan Maximum secara manual (Over otomatis mengikuti Maximum).
               </p>
             </div>
 
@@ -193,7 +192,7 @@ export function FlowView() {
             </span>
           </button>
 
-          {/* ===== Crossfade: list Referensi Ahli <-> 4 kartu input manual ===== */}
+          {/* ===== Crossfade: list Referensi Ahli <-> kartu input manual ===== */}
           {flow.isLoading ? (
             <Skeleton className="mt-4 h-40 w-full rounded-2xl" />
           ) : (
@@ -242,6 +241,29 @@ export function FlowView() {
                 <div className="overflow-hidden">
                   <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                     {segments.map((segment) => {
+                      if (segment.label === "Over") {
+                        return (
+                          <div
+                            key={segment.label}
+                            className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/40 bg-background/20 p-4"
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <segment.icon className={cn("size-4", segment.textClassName)} />
+                              <span className="text-[13px] font-bold">{segment.label}</span>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-0.5">
+                              <span className="text-[12px] font-semibold text-muted-foreground">
+                                Otomatis
+                              </span>
+                              <span className="text-[11px] text-muted-foreground">
+                                Hari {maxDuration + 1}–{FLOW_OVER_LIMIT_CEILING}
+                              </span>
+                            </div>
+                          </div>
+                        )
+                      }
+
                       const field = fieldOf(segment.label)
                       const value = flow.settings[field]
 
