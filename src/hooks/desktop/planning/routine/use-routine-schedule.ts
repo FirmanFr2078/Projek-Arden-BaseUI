@@ -11,19 +11,22 @@ import {
   apiRequest,
   ApiClientError,
 } from "@/lib/api/client"
-import type {
-  DailyPrayer,
-  DaySchedule,
-  RoutineScheduleResponse,
-  WeekDay,
+import {
+  DEFAULT_ROUTINE_SCHEDULE,
+  type DailyPrayer,
+  type DaySchedule,
+  type RoutineScheduleResponse,
+  type WeekDay,
 } from "@/types/routine"
 
 export function useRoutineSchedule() {
-  const [schedule, setSchedule] =
-    useState<DaySchedule[]>([])
+  const [schedule, setSchedule] = useState<DaySchedule[]>(
+    DEFAULT_ROUTINE_SCHEDULE,
+  )
 
-  const [savedSchedule, setSavedSchedule] =
-    useState<DaySchedule[]>([])
+  const [savedSchedule, setSavedSchedule] = useState<
+    DaySchedule[]
+  >(DEFAULT_ROUTINE_SCHEDULE)
 
   const [canManage, setCanManage] =
     useState(false)

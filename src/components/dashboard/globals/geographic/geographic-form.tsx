@@ -3,7 +3,6 @@
 import { Calculator, Globe, MapPin } from "lucide-react"
 
 import { CityCombobox } from "@/components/dashboard/globals/geographic/city-combobox"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -15,10 +14,13 @@ import {
 import type { GeographicSettings } from "@/types/geographic"
 
 const triggerClass =
-  "flex h-9 w-full items-center justify-between rounded-xl border border-border/50 bg-background/60 px-3 text-[13px] font-medium shadow-inner transition-colors duration-300 hover:border-foreground/30 data-[state=open]:border-foreground/40 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+  "flex data-[size=default]:h-9 w-full items-center justify-between rounded-xl border border-border/50 bg-background/60 px-3 text-[13px] font-medium shadow-inner transition-colors duration-300 hover:border-foreground/30 data-[state=open]:border-foreground/40 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
 
 const inputClass =
   "h-9 rounded-xl border-border/50 bg-background/60 shadow-inner transition-colors duration-300 hover:border-foreground/30 focus-visible:border-foreground/40"
+
+const COUNTRY_ITEMS = [{ value: "Indonesia", label: "Indonesia" }]
+const METHOD_ITEMS = [{ value: "20", label: "Kemenag RI" }]
 
 type GeographicFormProps = {
   settings: GeographicSettings
@@ -48,6 +50,7 @@ export function GeographicForm({
         </Label>
 
         <Select
+          items={COUNTRY_ITEMS}
           value={settings.country}
           onValueChange={(value) => {
             if (value !== null) {
@@ -89,6 +92,7 @@ export function GeographicForm({
         </Label>
 
         <Select
+          items={METHOD_ITEMS}
           value={settings.method}
           onValueChange={(value) => {
             if (value !== null) {
@@ -105,31 +109,6 @@ export function GeographicForm({
             <SelectItem value="20">Kemenag RI</SelectItem>
           </SelectContent>
         </Select>
-      </div>
-
-      <div className="md:col-span-3">
-        <label className="flex items-center gap-3 rounded-xl border border-border/40 bg-muted/5 p-4">
-          <Checkbox
-            checked={settings.isApiActive}
-            disabled={disabled}
-            onCheckedChange={(checked) =>
-              onChange(
-                "isApiActive",
-                Boolean(checked),
-              )
-            }
-          />
-          <div>
-            <p className="text-sm font-semibold">
-              Aktifkan API Eksternal
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              Kalau dimatikan, fitur yang bergantung pada data
-              geografis (mis. jadwal sholat) berhenti
-              memanggil API eksternal.
-            </p>
-          </div>
-        </label>
       </div>
     </div>
   )

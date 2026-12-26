@@ -7,7 +7,6 @@ export interface GeographicSettings {
   city: string
   timezone: TimezoneID
   method: string
-  isApiActive: boolean
 }
 
 export const DEFAULT_GEOGRAPHIC_SETTINGS: GeographicSettings = {
@@ -15,7 +14,6 @@ export const DEFAULT_GEOGRAPHIC_SETTINGS: GeographicSettings = {
   city: "Kota Blitar / Jawa Timur",
   timezone: "Asia/Jakarta",
   method: "20",
-  isApiActive: true,
 }
 
 export interface GeographicSettingsResponse {

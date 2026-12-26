@@ -5,8 +5,8 @@ import { normalizeRoutineSchedule } from "@/engine/routine-engine"
 import { prisma } from "@/lib/prisma"
 import type { AuthenticatedUser } from "@/types/auth"
 import {
+  DEFAULT_ROUTINE_SCHEDULE,
   WEEK_DAYS,
-  type DailyPrayer,
   type DaySchedule,
   type WeekDay,
 } from "@/types/routine"
@@ -21,17 +21,12 @@ type RoutineRow = {
   track_isha: boolean
 }
 
-const DEFAULT_SCHEDULE_SOURCE: Record<
-  WeekDay,
-  { isActive: boolean; trackedPrayers: DailyPrayer[] }
-> = {
-  Monday: { isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
-  Tuesday: { isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
-  Wednesday: { isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
-  Thursday: { isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
-  Friday: { isActive: true, trackedPrayers: ["Dhuhr"] },
-  Saturday: { isActive: false, trackedPrayers: [] },
-  Sunday: { isActive: false, trackedPrayers: [] },
+function defaultFor(day: WeekDay) {
+  const found = DEFAULT_ROUTINE_SCHEDULE.find(
+    (schedule) => schedule.day === day,
+  )
+
+  return found ?? { day, isActive: false, trackedPrayers: [] }
 }
 
 function toRow(
@@ -75,7 +70,7 @@ export class RoutineService {
       // (race condition, umum terjadi karena React Strict Mode).
       await prisma.tbl_routine.createMany({
         data: WEEK_DAYS.map((day) =>
-          toRow(day, DEFAULT_SCHEDULE_SOURCE[day]),
+          toRow(day, defaultFor(day)),
         ),
         skipDuplicates: true,
       })
@@ -92,7 +87,7 @@ export class RoutineService {
 
       return row
         ? toDaySchedule(row as RoutineRow)
-        : { day, ...DEFAULT_SCHEDULE_SOURCE[day] }
+        : defaultFor(day)
     })
   }
 

@@ -1,12 +1,13 @@
 "use client"
 
 import {
-  CalendarCheck2,
+  AlertCircleIcon,
   CalendarOff,
   CalendarRange,
   CheckCircle2,
   Circle,
-  Loader2,
+  Lightbulb,
+  Save,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -52,6 +53,16 @@ export function RoutineView() {
             </p>
           </div>
         </header>
+
+        {routine.errorMessage ? (
+          <div
+            role="alert"
+            className="m-5 flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+          >
+            <AlertCircleIcon className="size-5 shrink-0" />
+            <span>{routine.errorMessage}</span>
+          </div>
+        ) : null}
 
         <div className="flex flex-col divide-y divide-border/30">
           {routine.schedule.map((day) => (
@@ -138,47 +149,59 @@ export function RoutineView() {
           ))}
         </div>
 
-        {routine.canManage && (
-          <div className="flex items-center justify-between rounded-b-3xl border-t border-border/40 bg-muted/5 px-5 py-4">
-            <div className="flex items-center gap-2 text-[12.5px]">
-              <CalendarCheck2
-                className={cn(
-                  "size-4",
-                  routine.isDraftModified
-                    ? "text-muted-foreground"
-                    : "text-emerald-500",
-                )}
-              />
-
-              <div>
-                <div className="font-semibold">
-                  {routine.isDraftModified
-                    ? "Unsaved Changes"
-                    : "Schedules Saved"}
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {routine.isDraftModified
-                    ? "You have pending changes."
-                    : "Active routing is secured."}
-                </div>
-              </div>
+        <div
+          className={cn(
+            "flex flex-col justify-between gap-4 rounded-b-3xl border-t p-4 transition-colors duration-500 sm:flex-row sm:items-center",
+            routine.isDraftModified
+              ? "border-primary/20 bg-primary/5"
+              : "border-border/40 bg-muted/5",
+          )}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={cn(
+                "rounded-lg p-2",
+                routine.isDraftModified
+                  ? "bg-primary/10 text-primary"
+                  : "border bg-background",
+              )}
+            >
+              {routine.isDraftModified ? (
+                <Lightbulb className="size-4 animate-pulse" />
+              ) : (
+                <CheckCircle2 className="size-4" />
+              )}
             </div>
 
-            <Button
-              type="button"
-              disabled={
-                !routine.isDraftModified || isBusy
-              }
-              onClick={() => void routine.saveSchedule()}
-              className="h-9 gap-2 text-[12px] font-bold"
-            >
-              {routine.isSaving ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : null}
-              Save Schedules
-            </Button>
+            <div>
+              <p className="text-sm font-semibold">
+                {routine.isDraftModified
+                  ? "Unsaved changes"
+                  : "Schedules saved"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {routine.isDraftModified
+                  ? "Simpan untuk memperbarui jadwal tracking."
+                  : "Jadwal tracking mingguan sudah tersinkronisasi."}
+              </p>
+            </div>
           </div>
-        )}
+
+          <Button
+            type="button"
+            disabled={
+              routine.isSaving ||
+              routine.isLoading ||
+              !routine.isDraftModified ||
+              !routine.canManage
+            }
+            onClick={() => void routine.saveSchedule()}
+            className="h-9 rounded-lg px-4 text-[12px] font-bold"
+          >
+            <Save className="mr-2 size-3.5" />
+            {routine.isSaving ? "Saving..." : "Save Schedules"}
+          </Button>
+        </div>
       </section>
     </div>
   )

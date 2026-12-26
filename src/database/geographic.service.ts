@@ -12,7 +12,6 @@ type GeographicRow = {
   city: string
   timezone: string
   method: string
-  is_api_active: boolean
 }
 
 function toGeographicSettings(
@@ -23,7 +22,6 @@ function toGeographicSettings(
     city: row.city,
     timezone: row.timezone,
     method: row.method,
-    isApiActive: row.is_api_active,
   })
 }
 
@@ -70,7 +68,6 @@ export class GeographicService {
             city: nextSettings.city,
             timezone: nextSettings.timezone,
             method: nextSettings.method,
-            is_api_active: nextSettings.isApiActive,
           },
         })
 
@@ -108,6 +105,5 @@ function toSafeSettings(row: GeographicRow) {
     city: row.city,
     timezone: row.timezone,
     method: row.method,
-    isApiActive: row.is_api_active,
   }
 }

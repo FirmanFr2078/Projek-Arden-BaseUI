@@ -32,3 +32,22 @@ export type RoutineScheduleResponse = {
   schedule: DaySchedule[]
   canManage: boolean
 }
+
+/**
+ * Default jadwal awal — dipakai di DUA tempat sekaligus supaya
+ * tidak pernah drift satu sama lain:
+ * 1. Server (RoutineService.getSchedule) — seed pertama kali
+ *    tbl_routine masih kosong.
+ * 2. Client (useRoutineSchedule) — initial state hook, SEBELUM
+ *    GET /api/routine selesai. Dengan ini UI tidak pernah kosong
+ *    di render pertama — cuma disabled sampai data asli datang.
+ */
+export const DEFAULT_ROUTINE_SCHEDULE: DaySchedule[] = [
+  { day: "Monday", isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
+  { day: "Tuesday", isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
+  { day: "Wednesday", isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
+  { day: "Thursday", isActive: true, trackedPrayers: ["Dhuhr", "Asr"] },
+  { day: "Friday", isActive: true, trackedPrayers: ["Dhuhr"] },
+  { day: "Saturday", isActive: false, trackedPrayers: [] },
+  { day: "Sunday", isActive: false, trackedPrayers: [] },
+]

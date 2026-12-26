@@ -28,17 +28,6 @@ function readString(
     : fallback
 }
 
-function readBoolean(
-  input: unknown,
-  field: string,
-  fallback: boolean,
-): boolean {
-  const record = input as Record<string, unknown>
-  const value = record?.[field]
-
-  return typeof value === "boolean" ? value : fallback
-}
-
 /**
  * Cari timezone yang cocok untuk string city, berdasarkan daftar
  * INDONESIAN_CITIES. Dipakai di client (saat user ganti city) DAN
@@ -108,17 +97,10 @@ export function normalizeGeographicSettings(
     : (resolveTimezoneForCity(city) ??
       DEFAULT_GEOGRAPHIC_SETTINGS.timezone)
 
-  const isApiActive = readBoolean(
-    input,
-    "isApiActive",
-    DEFAULT_GEOGRAPHIC_SETTINGS.isApiActive,
-  )
-
   return {
     country,
     city,
     timezone,
     method,
-    isApiActive,
   }
 }
