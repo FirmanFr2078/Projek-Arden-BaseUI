@@ -66,7 +66,9 @@ arden-v.4
 │  │  │  │  │  └─ page.tsx
 │  │  │  │  ├─ loading.tsx
 │  │  │  │  ├─ page.tsx
-│  │  │  │  └─ phases
+│  │  │  │  ├─ phases
+│  │  │  │  │  └─ page.tsx
+│  │  │  │  └─ planning
 │  │  │  │     └─ page.tsx
 │  │  │  └─ layout.tsx
 │  │  ├─ api
@@ -86,6 +88,8 @@ arden-v.4
 │  │  │  ├─ geographic
 │  │  │  │  └─ route.ts
 │  │  │  ├─ menstrual
+│  │  │  │  └─ route.ts
+│  │  │  ├─ planning
 │  │  │  │  └─ route.ts
 │  │  │  ├─ qr
 │  │  │  │  ├─ logo
@@ -156,6 +160,8 @@ arden-v.4
 │  │  │  ├─ nav-user.tsx
 │  │  │  ├─ phases
 │  │  │  │  └─ phases-view.tsx
+│  │  │  ├─ planning
+│  │  │  │  └─ planning-view.tsx
 │  │  │  └─ user-avatar.tsx
 │  │  ├─ keyboard-focus-mode.tsx
 │  │  ├─ landing
@@ -211,6 +217,7 @@ arden-v.4
 │  │  ├─ class.service.ts
 │  │  ├─ geographic.service.ts
 │  │  ├─ menstrual.service.ts
+│  │  ├─ planning.service.ts
 │  │  ├─ presence.service.ts
 │  │  ├─ qr.service.ts
 │  │  ├─ student-transfer.service.ts
@@ -224,6 +231,7 @@ arden-v.4
 │  │  ├─ authorization-engine.ts
 │  │  ├─ geographic-engine.ts
 │  │  ├─ menstrual-engine.ts
+│  │  ├─ planning-engine.ts
 │  │  └─ qr-engine.ts
 │  ├─ hooks
 │  │  ├─ auth
@@ -253,6 +261,8 @@ arden-v.4
 │  │  │  │     └─ use-qr-settings.ts
 │  │  │  ├─ phases
 │  │  │  │  └─ use-phases-settings.ts
+│  │  │  ├─ planning
+│  │  │  │  └─ use-planning-schedule.ts
 │  │  │  ├─ use-dashboard-navigation.ts
 │  │  │  ├─ use-dashboard-preview.ts
 │  │  │  ├─ use-mobile.ts
@@ -308,6 +318,7 @@ arden-v.4
 │  │  ├─ form.ts
 │  │  ├─ geographic.ts
 │  │  ├─ menstrual.ts
+│  │  ├─ planning.ts
 │  │  ├─ presence.ts
 │  │  ├─ qr-code-styling.d.ts
 │  │  ├─ qr.ts

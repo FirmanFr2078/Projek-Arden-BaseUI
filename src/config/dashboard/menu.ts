@@ -99,7 +99,7 @@ export const DASHBOARD_MENU_GROUPS: readonly DashboardNavigationGroup[] = [
         title: "Planning",
         href: "/dashboard/planning",
         icon: GanttChart,
-        capability: "dashboard.view",
+        capability: "planning.view",
         previewRoles: ["Admin"],
       },
       {

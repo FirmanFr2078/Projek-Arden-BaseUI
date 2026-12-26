@@ -52,6 +52,9 @@ export const APP_CAPABILITIES = [
 
   "activity.view",
 
+  "planning.view",
+  "planning.manage",
+
   "globals.view",
   "globals.manage",
 ] as const

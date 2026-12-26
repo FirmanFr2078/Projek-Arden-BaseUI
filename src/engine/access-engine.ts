@@ -67,6 +67,9 @@ const ROLE_CAPABILITIES: Record<
 
     "activity.view",
 
+    "planning.view",
+    "planning.manage",
+
     "globals.view",
     "globals.manage",
   ],
@@ -175,6 +178,13 @@ const ROUTE_POLICIES: readonly {
     pathPrefix: "/dashboard/profile/connections",
     policy: {
       capability: "profile.manage",
+      surface: "desktop",
+    },
+  },
+  {
+    pathPrefix: "/dashboard/planning",
+    policy: {
+      capability: "planning.view",
       surface: "desktop",
     },
   },
