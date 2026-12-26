@@ -1,3 +1,5 @@
+import { Prisma } from "@prisma/client"
+
 import { ActivityService } from "@/database/activity.service"
 import { normalizeMenstrualSettings } from "@/engine/menstrual-engine"
 import { prisma } from "@/lib/prisma"
@@ -33,13 +35,53 @@ function toSafeSettings(row: MenstrualSettingsRow) {
   }
 }
 
+/**
+ * Ambil baris singleton (id_setting = 1), buat kalau belum ada.
+ *
+ * SENGAJA tidak pakai `prisma.upsert()`: lewat driver adapter,
+ * upsert dieksekusi sebagai beberapa query terpisah (bukan 1
+ * statement atomik), jadi 2 request yang masuk nyaris bersamaan
+ * (misal React Strict Mode dev yang memanggil efek 2x) sama-sama
+ * bisa lolos cek "belum ada" lalu sama-sama nyoba `create` —
+ * nabrak unique constraint (P2002). Pola di bawah ini aman dari
+ * race itu: kalau `create` nabrak, anggap baris itu baru saja
+ * dibuat request lain, tinggal baca ulang.
+ */
+async function ensureMenstrualSettingsRow(
+  database: Pick<
+    typeof prisma,
+    "tbl_menstruation_settings"
+  > = prisma,
+) {
+  const existing = await database.tbl_menstruation_settings.findUnique({
+    where: { id_setting: BigInt(1) },
+  })
+
+  if (existing) {
+    return existing
+  }
+
+  try {
+    return await database.tbl_menstruation_settings.create({
+      data: { id_setting: BigInt(1) },
+    })
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return database.tbl_menstruation_settings.findUniqueOrThrow({
+        where: { id_setting: BigInt(1) },
+      })
+    }
+
+    throw error
+  }
+}
+
 export class MenstrualService {
   static async getSettings(): Promise<MenstrualPhaseSettings> {
-    const row = await prisma.tbl_menstruation_settings.upsert({
-      where: { id_setting: BigInt(1) },
-      update: {},
-      create: { id_setting: BigInt(1) },
-    })
+    const row = await ensureMenstrualSettingsRow()
 
     return toMenstrualSettings(row)
   }
@@ -51,11 +93,7 @@ export class MenstrualService {
     const nextSettings = normalizeMenstrualSettings(raw)
 
     return prisma.$transaction(async (database) => {
-      const previousRow = await database.tbl_menstruation_settings.upsert({
-        where: { id_setting: BigInt(1) },
-        update: {},
-        create: { id_setting: BigInt(1) },
-      })
+      const previousRow = await ensureMenstrualSettingsRow(database)
 
       const updatedRow = await database.tbl_menstruation_settings.update({
         where: { id_setting: BigInt(1) },
