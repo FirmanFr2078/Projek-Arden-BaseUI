@@ -83,6 +83,8 @@ arden-v.4
 │  │  │  │  ├─ route.ts
 │  │  │  │  └─ [id]
 │  │  │  │     └─ route.ts
+│  │  │  ├─ geographic
+│  │  │  │  └─ route.ts
 │  │  │  ├─ menstrual
 │  │  │  │  └─ route.ts
 │  │  │  ├─ qr
@@ -139,6 +141,11 @@ arden-v.4
 │  │  │  │     ├─ users-summary-cards.tsx
 │  │  │  │     └─ users-view.tsx
 │  │  │  ├─ globals
+│  │  │  │  ├─ geographic
+│  │  │  │  │  ├─ city-combobox.tsx
+│  │  │  │  │  ├─ geographic-form.tsx
+│  │  │  │  │  ├─ geographic-preview.tsx
+│  │  │  │  │  └─ geographic-view.tsx
 │  │  │  │  └─ qr
 │  │  │  │     ├─ qr-generator-form.tsx
 │  │  │  │     ├─ qr-generator-preview.tsx
@@ -202,6 +209,7 @@ arden-v.4
 │  │  ├─ activity.service.ts
 │  │  ├─ auth.service.ts
 │  │  ├─ class.service.ts
+│  │  ├─ geographic.service.ts
 │  │  ├─ menstrual.service.ts
 │  │  ├─ presence.service.ts
 │  │  ├─ qr.service.ts
@@ -214,6 +222,7 @@ arden-v.4
 │  │  ├─ auth-engine.ts
 │  │  ├─ auth-session-engine.ts
 │  │  ├─ authorization-engine.ts
+│  │  ├─ geographic-engine.ts
 │  │  ├─ menstrual-engine.ts
 │  │  └─ qr-engine.ts
 │  ├─ hooks
@@ -238,6 +247,8 @@ arden-v.4
 │  │  │  │  └─ users
 │  │  │  │     └─ use-users-page.ts
 │  │  │  ├─ globals
+│  │  │  │  ├─ geographic
+│  │  │  │  │  └─ use-geographic-settings.ts
 │  │  │  │  └─ qr
 │  │  │  │     └─ use-qr-settings.ts
 │  │  │  ├─ phases
@@ -270,12 +281,14 @@ arden-v.4
 │  │  │  ├─ user-access.ts
 │  │  │  └─ user-rules.ts
 │  │  ├─ download.ts
+│  │  ├─ geographic-engine.ts
 │  │  ├─ ids.ts
 │  │  ├─ import
 │  │  │  ├─ import-columns.ts
 │  │  │  ├─ parse-sheet.ts
 │  │  │  ├─ parse-sql.ts
 │  │  │  └─ student-template.ts
+│  │  ├─ indonesia-cities.ts
 │  │  ├─ menstrual-presets.ts
 │  │  ├─ page-guard.ts
 │  │  ├─ prisma.ts
@@ -293,6 +306,7 @@ arden-v.4
 │  │  ├─ class.ts
 │  │  ├─ dashboard.ts
 │  │  ├─ form.ts
+│  │  ├─ geographic.ts
 │  │  ├─ menstrual.ts
 │  │  ├─ presence.ts
 │  │  ├─ qr-code-styling.d.ts
