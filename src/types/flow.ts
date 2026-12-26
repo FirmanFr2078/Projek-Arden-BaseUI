@@ -1,4 +1,4 @@
-export const MENSTRUAL_REFERENCE_SOURCES = [
+export const FLOW_REFERENCE_SOURCES = [
   "syafii",
   "hanafi",
   "maliki",
@@ -6,19 +6,18 @@ export const MENSTRUAL_REFERENCE_SOURCES = [
   "custom",
 ] as const
 
-export type MenstrualReferenceSource =
-  (typeof MENSTRUAL_REFERENCE_SOURCES)[number]
+export type FlowReferenceSource = (typeof FLOW_REFERENCE_SOURCES)[number]
 
-export type MenstrualPhaseSettings = {
+export type FlowSettings = {
   minDuration: number
   standardDuration: number
   maxDuration: number
   overLimit: number
-  referenceSource: MenstrualReferenceSource
+  referenceSource: FlowReferenceSource
 }
 
-export type MenstrualSettingsResponse = {
-  settings: MenstrualPhaseSettings
+export type FlowSettingsResponse = {
+  settings: FlowSettings
   canManage: boolean
 }
 
@@ -27,12 +26,12 @@ export type MenstrualSettingsResponse = {
  * referensi (termasuk "custom"). Ini batas teknis form, bukan
  * rujukan fikih/medis mana pun.
  */
-export const MENSTRUAL_OVER_LIMIT_CEILING = 30
+export const FLOW_OVER_LIMIT_CEILING = 30
 
 /**
  * Nilai default baris baru / tombol Reset: mazhab Syafi'i.
  */
-export const DEFAULT_MENSTRUAL_SETTINGS: MenstrualPhaseSettings = {
+export const DEFAULT_FLOW_SETTINGS: FlowSettings = {
   minDuration: 1,
   standardDuration: 7,
   maxDuration: 10,

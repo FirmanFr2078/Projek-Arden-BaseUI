@@ -44,8 +44,8 @@ export const APP_CAPABILITIES = [
   "attendance.record",
   "attendance.manage",
 
-  "menstruation.view",
-  "menstruation.manage",
+  "phases.view",
+  "phases.manage",
 
   "report.view",
   "report.manage",

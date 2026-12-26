@@ -1,13 +1,13 @@
-import type { MenstrualPhaseSettings, MenstrualReferenceSource } from "@/types/menstrual"
+import type { FlowReferenceSource, FlowSettings } from "@/types/flow"
 
 /**
  * Preset ambang durasi haid (hari) per referensi.
  *
  * "custom" SENGAJA tidak ada di sini — artinya "pakai angka yang
  * diisi admin sendiri", bukan preset tetap. Lihat
- * engine/menstrual-engine.ts untuk cara pakainya saat validasi.
+ * engine/flow-engine.ts untuk cara pakainya saat validasi.
  *
- * Sumber (dicek manual, bukan dari mazhab yang kami tentukan sendiri):
+ * Sumber (dicek manual):
  * - Syafi'i: umum 6-7 hari, maksimal 15 hari 15 malam — lewat itu
  *   dihukumi istihadhah.
  * - Hanafi: maksimal 10 hari 10 malam.
@@ -18,11 +18,11 @@ import type { MenstrualPhaseSettings, MenstrualReferenceSource } from "@/types/m
  * Ini titik awal, BUKAN fatwa/rujukan final. Admin tetap bebas pilih
  * "custom" dan isi angka sendiri sesuai kebijakan institusi.
  */
-export const MENSTRUAL_REFERENCE_PRESETS: Readonly<
+export const FLOW_REFERENCE_PRESETS: Readonly<
   Record<
-    Exclude<MenstrualReferenceSource, "custom">,
+    Exclude<FlowReferenceSource, "custom">,
     Pick<
-      MenstrualPhaseSettings,
+      FlowSettings,
       "minDuration" | "standardDuration" | "maxDuration" | "overLimit"
     > & { label: string; description: string }
   >

@@ -13,26 +13,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { usePhasesSettings } from "@/hooks/desktop/phases/use-phases-settings"
-import { MENSTRUAL_REFERENCE_PRESETS } from "@/lib/menstrual-presets"
-import { MENSTRUAL_OVER_LIMIT_CEILING } from "@/types/menstrual"
+import { useFlowSettings } from "@/hooks/desktop/phases/flow/use-flow-settings"
+import { FLOW_REFERENCE_PRESETS } from "@/lib/flow-presets"
+import { FLOW_OVER_LIMIT_CEILING } from "@/types/flow"
 
 const REFERENCE_OPTIONS = [
-  { value: "syafii", label: MENSTRUAL_REFERENCE_PRESETS.syafii.label },
-  { value: "hanafi", label: MENSTRUAL_REFERENCE_PRESETS.hanafi.label },
-  { value: "maliki", label: MENSTRUAL_REFERENCE_PRESETS.maliki.label },
-  { value: "medis", label: MENSTRUAL_REFERENCE_PRESETS.medis.label },
+  { value: "syafii", label: FLOW_REFERENCE_PRESETS.syafii.label },
+  { value: "hanafi", label: FLOW_REFERENCE_PRESETS.hanafi.label },
+  { value: "maliki", label: FLOW_REFERENCE_PRESETS.maliki.label },
+  { value: "medis", label: FLOW_REFERENCE_PRESETS.medis.label },
   { value: "custom", label: "Custom" },
 ] as const
 
-export function PhasesView() {
-  const phases = usePhasesSettings()
-  const { minDuration, standardDuration, maxDuration, overLimit, referenceSource } = phases.settings
+export function FlowView() {
+  const flow = useFlowSettings()
+  const { minDuration, standardDuration, maxDuration, overLimit, referenceSource } = flow.settings
 
   const isCustom = referenceSource === "custom"
   const activeDescription = isCustom
     ? "Isi 4 angka di bawah sesuai kebijakan institusi sendiri. Plafon tetap 30 hari."
-    : MENSTRUAL_REFERENCE_PRESETS[referenceSource].description
+    : FLOW_REFERENCE_PRESETS[referenceSource].description
 
   const total = overLimit || 1
   const segments = [
@@ -47,7 +47,7 @@ export function PhasesView() {
       <header className="rounded-t-3xl border-b border-border/40 bg-muted/5 p-5">
         <div className="flex items-center gap-2 text-[16px] font-bold">
           <Waves className="size-4 text-primary" />
-          4-Phase Time Range
+          Duration of Flow
         </div>
 
         <p className="mt-1 text-[12px] text-muted-foreground">
@@ -56,64 +56,62 @@ export function PhasesView() {
       </header>
 
       <div className="p-5">
-        {phases.errorMessage ? (
+        {flow.errorMessage ? (
           <div
             role="alert"
             className="mb-6 flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
           >
             <AlertCircleIcon className="size-5 shrink-0" />
-            <span>{phases.errorMessage}</span>
+            <span>{flow.errorMessage}</span>
           </div>
         ) : null}
 
-        {/* ===== parameter kontrol ===== */}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="space-y-1.5">
-            <Label htmlFor="phase-min">Minimum (hari)</Label>
+            <Label htmlFor="flow-min">Minimum (hari)</Label>
             <NumberStepper
               value={minDuration}
               min={1}
-              max={MENSTRUAL_OVER_LIMIT_CEILING}
-              disabled={phases.isLoading || !isCustom}
-              onChange={(value) => phases.updateCustomField("minDuration", value)}
+              max={FLOW_OVER_LIMIT_CEILING}
+              disabled={flow.isLoading || !isCustom}
+              onChange={(value) => flow.updateCustomField("minDuration", value)}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="phase-standard">Standard (hari)</Label>
+            <Label htmlFor="flow-standard">Standard (hari)</Label>
             <NumberStepper
               value={standardDuration}
               min={1}
-              max={MENSTRUAL_OVER_LIMIT_CEILING}
-              disabled={phases.isLoading || !isCustom}
-              onChange={(value) => phases.updateCustomField("standardDuration", value)}
+              max={FLOW_OVER_LIMIT_CEILING}
+              disabled={flow.isLoading || !isCustom}
+              onChange={(value) => flow.updateCustomField("standardDuration", value)}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="phase-max">Maximum (hari)</Label>
+            <Label htmlFor="flow-max">Maximum (hari)</Label>
             <NumberStepper
               value={maxDuration}
               min={1}
-              max={MENSTRUAL_OVER_LIMIT_CEILING}
-              disabled={phases.isLoading || !isCustom}
-              onChange={(value) => phases.updateCustomField("maxDuration", value)}
+              max={FLOW_OVER_LIMIT_CEILING}
+              disabled={flow.isLoading || !isCustom}
+              onChange={(value) => flow.updateCustomField("maxDuration", value)}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="phase-over">Over (hari)</Label>
+            <Label htmlFor="flow-over">Over (hari)</Label>
             <NumberStepper
               value={overLimit}
               min={1}
-              max={MENSTRUAL_OVER_LIMIT_CEILING}
-              disabled={phases.isLoading || !isCustom}
-              onChange={(value) => phases.updateCustomField("overLimit", value)}
+              max={FLOW_OVER_LIMIT_CEILING}
+              disabled={flow.isLoading || !isCustom}
+              onChange={(value) => flow.updateCustomField("overLimit", value)}
             />
           </div>
         </div>
 
-        {/* ===== simulasi bar ===== */}
         <div className="mt-5 space-y-2">
           <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
             {segments.map((segment) => (
@@ -135,17 +133,16 @@ export function PhasesView() {
           </div>
         </div>
 
-        {/* ===== penyesuaian referensi ===== */}
         <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border/50 bg-muted/5 p-4 md:flex-row md:items-end md:justify-between">
           <div className="w-full space-y-1.5 md:max-w-xs">
-            <Label htmlFor="phase-reference">Referensi</Label>
+            <Label htmlFor="flow-reference">Referensi</Label>
             <Select
               value={referenceSource}
               onValueChange={(value) =>
-                phases.selectReference(value as (typeof REFERENCE_OPTIONS)[number]["value"])
+                flow.selectReference(value as (typeof REFERENCE_OPTIONS)[number]["value"])
               }
             >
-              <SelectTrigger id="phase-reference" disabled={phases.isLoading} className="w-full">
+              <SelectTrigger id="flow-reference" disabled={flow.isLoading} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -163,16 +160,15 @@ export function PhasesView() {
             type="button"
             variant="outline"
             size="sm"
-            disabled={phases.isLoading}
-            onClick={phases.resetToDefault}
+            disabled={flow.isLoading}
+            onClick={flow.resetToDefault}
           >
             Reset ke Syafi&apos;i
           </Button>
         </div>
 
-        {/* ===== status & simpan ===== */}
         <div className="mt-6 flex items-center justify-between">
-          {phases.isDraftModified ? (
+          {flow.isDraftModified ? (
             <Badge variant="outline">Belum disimpan</Badge>
           ) : (
             <Badge variant="secondary">Tersimpan</Badge>
@@ -180,12 +176,10 @@ export function PhasesView() {
 
           <Button
             type="button"
-            disabled={
-              !phases.canManage || phases.isLoading || phases.isSaving || !phases.isDraftModified
-            }
-            onClick={phases.saveSettings}
+            disabled={!flow.canManage || flow.isLoading || flow.isSaving || !flow.isDraftModified}
+            onClick={flow.saveSettings}
           >
-            {phases.isSaving ? "Menyimpan..." : "Simpan"}
+            {flow.isSaving ? "Menyimpan..." : "Simpan"}
           </Button>
         </div>
       </div>

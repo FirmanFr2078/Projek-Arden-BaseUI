@@ -4,29 +4,27 @@ import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { ApiClientError, apiRequest } from "@/lib/api/client"
-import { MENSTRUAL_REFERENCE_PRESETS } from "@/lib/menstrual-presets"
+import { FLOW_REFERENCE_PRESETS } from "@/lib/flow-presets"
 import {
-  DEFAULT_MENSTRUAL_SETTINGS,
-  MENSTRUAL_OVER_LIMIT_CEILING,
-  type MenstrualPhaseSettings,
-  type MenstrualReferenceSource,
-  type MenstrualSettingsResponse,
-} from "@/types/menstrual"
+  DEFAULT_FLOW_SETTINGS,
+  FLOW_OVER_LIMIT_CEILING,
+  type FlowReferenceSource,
+  type FlowSettings,
+  type FlowSettingsResponse,
+} from "@/types/flow"
 
-type PhaseField = "minDuration" | "standardDuration" | "maxDuration" | "overLimit"
+type FlowField = "minDuration" | "standardDuration" | "maxDuration" | "overLimit"
 
 /**
  * Memaksa urutan naik min < standard < max <= over setiap kali satu
  * angka diubah manual (mode "custom"). Cuma MENDORONG NAIK angka di
- * atasnya kalau sudah kelewat — tidak pernah menurunkan angka lain,
- * supaya pengeditan terasa alami (sesuai perilaku "auto-koreksi"
- * yang sama di V3).
+ * atasnya kalau sudah kelewat — tidak pernah menurunkan angka lain.
  */
 function cascadeOrdering(
-  current: MenstrualPhaseSettings,
-  field: PhaseField,
+  current: FlowSettings,
+  field: FlowField,
   value: number,
-): MenstrualPhaseSettings {
+): FlowSettings {
   const next = { ...current, [field]: value }
 
   next.minDuration = Math.max(1, Math.round(next.minDuration))
@@ -43,16 +41,16 @@ function cascadeOrdering(
     next.overLimit = next.maxDuration
   }
 
-  if (next.overLimit > MENSTRUAL_OVER_LIMIT_CEILING) {
-    next.overLimit = MENSTRUAL_OVER_LIMIT_CEILING
+  if (next.overLimit > FLOW_OVER_LIMIT_CEILING) {
+    next.overLimit = FLOW_OVER_LIMIT_CEILING
   }
 
   return next
 }
 
-export function usePhasesSettings() {
-  const [settings, setSettings] = useState<MenstrualPhaseSettings>(DEFAULT_MENSTRUAL_SETTINGS)
-  const [savedSettings, setSavedSettings] = useState<MenstrualPhaseSettings>(DEFAULT_MENSTRUAL_SETTINGS)
+export function useFlowSettings() {
+  const [settings, setSettings] = useState<FlowSettings>(DEFAULT_FLOW_SETTINGS)
+  const [savedSettings, setSavedSettings] = useState<FlowSettings>(DEFAULT_FLOW_SETTINGS)
   const [canManage, setCanManage] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -63,14 +61,14 @@ export function usePhasesSettings() {
     setErrorMessage(null)
 
     try {
-      const response = await apiRequest<MenstrualSettingsResponse>("/api/menstrual")
+      const response = await apiRequest<FlowSettingsResponse>("/api/flow")
 
       setSettings(response.settings)
       setSavedSettings(response.settings)
       setCanManage(response.canManage)
     } catch (error) {
       setErrorMessage(
-        error instanceof ApiClientError ? error.message : "Pengaturan Phases gagal dimuat.",
+        error instanceof ApiClientError ? error.message : "Pengaturan Flow gagal dimuat.",
       )
     } finally {
       setIsLoading(false)
@@ -82,13 +80,13 @@ export function usePhasesSettings() {
     void loadSettings()
   }, [loadSettings])
 
-  const selectReference = useCallback((reference: MenstrualReferenceSource) => {
+  const selectReference = useCallback((reference: FlowReferenceSource) => {
     setSettings((current) => {
       if (reference === "custom") {
         return { ...current, referenceSource: "custom" }
       }
 
-      const preset = MENSTRUAL_REFERENCE_PRESETS[reference]
+      const preset = FLOW_REFERENCE_PRESETS[reference]
 
       return {
         referenceSource: reference,
@@ -100,7 +98,7 @@ export function usePhasesSettings() {
     })
   }, [])
 
-  const updateCustomField = useCallback((field: PhaseField, value: number) => {
+  const updateCustomField = useCallback((field: FlowField, value: number) => {
     setSettings((current) => {
       if (current.referenceSource !== "custom") {
         return current
@@ -111,19 +109,19 @@ export function usePhasesSettings() {
   }, [])
 
   const resetToDefault = useCallback(() => {
-    setSettings(DEFAULT_MENSTRUAL_SETTINGS)
+    setSettings(DEFAULT_FLOW_SETTINGS)
   }, [])
 
   const saveSettings = useCallback(async () => {
     if (!canManage) {
-      toast.error("Anda tidak memiliki izin mengubah Phases.")
+      toast.error("Anda tidak memiliki izin mengubah Flow.")
       return
     }
 
     setIsSaving(true)
 
     try {
-      const response = await apiRequest<MenstrualSettingsResponse>("/api/menstrual", {
+      const response = await apiRequest<FlowSettingsResponse>("/api/flow", {
         method: "PUT",
         body: settings,
       })
@@ -131,11 +129,9 @@ export function usePhasesSettings() {
       setSettings(response.settings)
       setSavedSettings(response.settings)
 
-      toast.success("Pengaturan Phases berhasil disimpan.")
+      toast.success("Pengaturan Flow berhasil disimpan.")
     } catch (error) {
-      toast.error(
-        error instanceof ApiClientError ? error.message : "Pengaturan Phases gagal disimpan.",
-      )
+      toast.error(error instanceof ApiClientError ? error.message : "Pengaturan Flow gagal disimpan.")
     } finally {
       setIsSaving(false)
     }

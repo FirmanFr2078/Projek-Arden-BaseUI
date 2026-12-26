@@ -25,6 +25,8 @@ arden-v.4
 │  │  │  └─ migration.sql
 │  │  ├─ 20261225092930_add_menstrual_reference_source
 │  │  │  └─ migration.sql
+│  │  ├─ 20261226071601_rename_menstruation_settings_to_flow_settings
+│  │  │  └─ migration.sql
 │  │  └─ migration_lock.toml
 │  ├─ prisma-minimal-connection-string.ts
 │  ├─ prisma-minimal.ts
@@ -85,9 +87,9 @@ arden-v.4
 │  │  │  │  ├─ route.ts
 │  │  │  │  └─ [id]
 │  │  │  │     └─ route.ts
-│  │  │  ├─ geographic
+│  │  │  ├─ flow
 │  │  │  │  └─ route.ts
-│  │  │  ├─ menstrual
+│  │  │  ├─ geographic
 │  │  │  │  └─ route.ts
 │  │  │  ├─ planning
 │  │  │  │  └─ route.ts
@@ -159,7 +161,8 @@ arden-v.4
 │  │  │  ├─ nav-role.tsx
 │  │  │  ├─ nav-user.tsx
 │  │  │  ├─ phases
-│  │  │  │  └─ phases-view.tsx
+│  │  │  │  └─ flow
+│  │  │  │     └─ flow-view.tsx
 │  │  │  ├─ planning
 │  │  │  │  └─ planning-view.tsx
 │  │  │  └─ user-avatar.tsx
@@ -215,8 +218,8 @@ arden-v.4
 │  │  ├─ activity.service.ts
 │  │  ├─ auth.service.ts
 │  │  ├─ class.service.ts
+│  │  ├─ flow.service.ts
 │  │  ├─ geographic.service.ts
-│  │  ├─ menstrual.service.ts
 │  │  ├─ planning.service.ts
 │  │  ├─ presence.service.ts
 │  │  ├─ qr.service.ts
@@ -229,8 +232,8 @@ arden-v.4
 │  │  ├─ auth-engine.ts
 │  │  ├─ auth-session-engine.ts
 │  │  ├─ authorization-engine.ts
+│  │  ├─ flow-engine.ts
 │  │  ├─ geographic-engine.ts
-│  │  ├─ menstrual-engine.ts
 │  │  ├─ planning-engine.ts
 │  │  └─ qr-engine.ts
 │  ├─ hooks
@@ -260,7 +263,8 @@ arden-v.4
 │  │  │  │  └─ qr
 │  │  │  │     └─ use-qr-settings.ts
 │  │  │  ├─ phases
-│  │  │  │  └─ use-phases-settings.ts
+│  │  │  │  └─ flow
+│  │  │  │     └─ use-flow-settings.ts
 │  │  │  ├─ planning
 │  │  │  │  └─ use-planning-schedule.ts
 │  │  │  ├─ use-dashboard-navigation.ts
@@ -291,6 +295,7 @@ arden-v.4
 │  │  │  ├─ user-access.ts
 │  │  │  └─ user-rules.ts
 │  │  ├─ download.ts
+│  │  ├─ flow-presets.ts
 │  │  ├─ geographic-engine.ts
 │  │  ├─ ids.ts
 │  │  ├─ import
@@ -299,7 +304,6 @@ arden-v.4
 │  │  │  ├─ parse-sql.ts
 │  │  │  └─ student-template.ts
 │  │  ├─ indonesia-cities.ts
-│  │  ├─ menstrual-presets.ts
 │  │  ├─ page-guard.ts
 │  │  ├─ prisma.ts
 │  │  ├─ qr-engine.ts
@@ -315,9 +319,9 @@ arden-v.4
 │  │  ├─ auth.ts
 │  │  ├─ class.ts
 │  │  ├─ dashboard.ts
+│  │  ├─ flow.ts
 │  │  ├─ form.ts
 │  │  ├─ geographic.ts
-│  │  ├─ menstrual.ts
 │  │  ├─ planning.ts
 │  │  ├─ presence.ts
 │  │  ├─ qr-code-styling.d.ts

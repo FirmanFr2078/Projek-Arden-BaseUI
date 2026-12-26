@@ -59,8 +59,8 @@ const ROLE_CAPABILITIES: Record<
     "attendance.view",
     "attendance.manage",
 
-    "menstruation.view",
-    "menstruation.manage",
+    "phases.view",
+    "phases.manage",
 
     "report.view",
     "report.manage",
@@ -84,7 +84,7 @@ const ROLE_CAPABILITIES: Record<
 
     "attendance.view",
 
-    "menstruation.view",
+    "phases.view",
 
     "report.view",
 
@@ -102,7 +102,7 @@ const ROLE_CAPABILITIES: Record<
     "attendance.view",
     "attendance.record",
 
-    "menstruation.view",
+    "phases.view",
   ],
 }
 
@@ -198,7 +198,7 @@ const ROUTE_POLICIES: readonly {
   {
     pathPrefix: "/dashboard/phases",
     policy: {
-      capability: "menstruation.view",
+      capability: "phases.view",
       surface: "desktop",
     },
   },

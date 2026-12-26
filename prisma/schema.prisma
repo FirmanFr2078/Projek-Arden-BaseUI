@@ -83,7 +83,7 @@ model tbl_attendance {
   tbl_users    tbl_users?    @relation(fields: [id_user], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
 }
 
-model tbl_menstruation_settings {
+model tbl_flow_settings {
   id_setting BigInt @id @default(autoincrement())
 
   // Ambang durasi haid dalam hari. Nilai bisa diisi manual (saat

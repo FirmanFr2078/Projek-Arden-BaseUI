@@ -1,12 +1,12 @@
 import { DataError } from "@/lib/data-error"
-import { MENSTRUAL_REFERENCE_PRESETS } from "@/lib/menstrual-presets"
+import { FLOW_REFERENCE_PRESETS } from "@/lib/flow-presets"
 import {
-  DEFAULT_MENSTRUAL_SETTINGS,
-  MENSTRUAL_OVER_LIMIT_CEILING,
-  MENSTRUAL_REFERENCE_SOURCES,
-  type MenstrualPhaseSettings,
-  type MenstrualReferenceSource,
-} from "@/types/menstrual"
+  DEFAULT_FLOW_SETTINGS,
+  FLOW_OVER_LIMIT_CEILING,
+  FLOW_REFERENCE_SOURCES,
+  type FlowReferenceSource,
+  type FlowSettings,
+} from "@/types/flow"
 
 function readString(
   input: Record<string, unknown>,
@@ -36,18 +36,18 @@ function includesValue<T extends readonly string[]>(
 }
 
 /**
- * Validasi & normalisasi form "4-Phase Time Range".
+ * Validasi & normalisasi form "Flow" (durasi haid).
  *
  * - referenceSource = mazhab/medis → 4 angka DIPAKSA dari preset,
  *   angka kiriman body diabaikan. Ini mencegah label referensi dan
  *   angka yang tersimpan jadi tidak sinkron.
  * - referenceSource = "custom" → 4 angka wajib dari body, divalidasi
  *   urut naik (min < standard < max <= over) dan over tidak boleh
- *   melebihi MENSTRUAL_OVER_LIMIT_CEILING (30) hari.
+ *   melebihi FLOW_OVER_LIMIT_CEILING (30) hari.
  */
-export function normalizeMenstrualSettings(raw: unknown): MenstrualPhaseSettings {
+export function normalizeFlowSettings(raw: unknown): FlowSettings {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-    throw new DataError("VALIDATION_FAILED", "Pengaturan Phases tidak valid.")
+    throw new DataError("VALIDATION_FAILED", "Pengaturan Flow tidak valid.")
   }
 
   const input = raw as Record<string, unknown>
@@ -55,19 +55,19 @@ export function normalizeMenstrualSettings(raw: unknown): MenstrualPhaseSettings
   const referenceSourceValue = readString(
     input,
     "referenceSource",
-    DEFAULT_MENSTRUAL_SETTINGS.referenceSource,
+    DEFAULT_FLOW_SETTINGS.referenceSource,
   )
 
-  if (!includesValue(MENSTRUAL_REFERENCE_SOURCES, referenceSourceValue)) {
-    throw new DataError("VALIDATION_FAILED", "Referensi Phases tidak valid.", {
+  if (!includesValue(FLOW_REFERENCE_SOURCES, referenceSourceValue)) {
+    throw new DataError("VALIDATION_FAILED", "Referensi Flow tidak valid.", {
       referenceSource: "Pilih salah satu referensi yang tersedia.",
     })
   }
 
-  const referenceSource = referenceSourceValue as MenstrualReferenceSource
+  const referenceSource = referenceSourceValue as FlowReferenceSource
 
   if (referenceSource !== "custom") {
-    const preset = MENSTRUAL_REFERENCE_PRESETS[referenceSource]
+    const preset = FLOW_REFERENCE_PRESETS[referenceSource]
 
     return {
       referenceSource,
@@ -78,14 +78,14 @@ export function normalizeMenstrualSettings(raw: unknown): MenstrualPhaseSettings
     }
   }
 
-  const minDuration = readNumber(input, "minDuration", DEFAULT_MENSTRUAL_SETTINGS.minDuration)
+  const minDuration = readNumber(input, "minDuration", DEFAULT_FLOW_SETTINGS.minDuration)
   const standardDuration = readNumber(
     input,
     "standardDuration",
-    DEFAULT_MENSTRUAL_SETTINGS.standardDuration,
+    DEFAULT_FLOW_SETTINGS.standardDuration,
   )
-  const maxDuration = readNumber(input, "maxDuration", DEFAULT_MENSTRUAL_SETTINGS.maxDuration)
-  const overLimit = readNumber(input, "overLimit", DEFAULT_MENSTRUAL_SETTINGS.overLimit)
+  const maxDuration = readNumber(input, "maxDuration", DEFAULT_FLOW_SETTINGS.maxDuration)
+  const overLimit = readNumber(input, "overLimit", DEFAULT_FLOW_SETTINGS.overLimit)
 
   const errors: Record<string, string> = {}
   const isWholeNumber = (value: number) => Number.isInteger(value)
@@ -105,13 +105,13 @@ export function normalizeMenstrualSettings(raw: unknown): MenstrualPhaseSettings
   if (
     !isWholeNumber(overLimit) ||
     overLimit < maxDuration ||
-    overLimit > MENSTRUAL_OVER_LIMIT_CEILING
+    overLimit > FLOW_OVER_LIMIT_CEILING
   ) {
-    errors.overLimit = `Over harus di antara Maximum dan ${MENSTRUAL_OVER_LIMIT_CEILING} hari.`
+    errors.overLimit = `Over harus di antara Maximum dan ${FLOW_OVER_LIMIT_CEILING} hari.`
   }
 
   if (Object.keys(errors).length > 0) {
-    throw new DataError("VALIDATION_FAILED", "Pengaturan Phases tidak valid.", errors)
+    throw new DataError("VALIDATION_FAILED", "Pengaturan Flow tidak valid.", errors)
   }
 
   return { referenceSource: "custom", minDuration, standardDuration, maxDuration, overLimit }
