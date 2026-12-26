@@ -75,10 +75,16 @@ export class PlanningService {
     let rows = await prisma.tbl_routine.findMany()
 
     if (rows.length === 0) {
+      // skipDuplicates: true — kalau ada request lain yang lebih
+      // dulu berhasil insert baris day_name yang sama (race
+      // condition dua GET nyaris bersamaan, umum terjadi di dev
+      // karena React Strict Mode memanggil effect dua kali),
+      // baris yang sudah ada cukup dilewati, tidak melempar error.
       await prisma.tbl_routine.createMany({
         data: WEEK_DAYS.map((day) =>
           toRow(day, DEFAULT_SCHEDULE_SOURCE[day]),
         ),
+        skipDuplicates: true,
       })
 
       rows = await prisma.tbl_routine.findMany()
