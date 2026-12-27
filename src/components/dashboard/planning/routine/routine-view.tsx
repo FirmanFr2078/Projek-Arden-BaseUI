@@ -172,20 +172,34 @@ export function RoutineView() {
             </div>
           </div>
 
-          <Button
-            type="button"
-            disabled={
-              routine.isSaving ||
-              routine.isLoading ||
-              !routine.isDraftModified ||
-              !routine.canManage
-            }
-            onClick={() => void routine.saveSchedule()}
-            className="h-9 rounded-lg px-4 text-[12px] font-bold"
-          >
-            <Save className="mr-2 size-3.5" />
-            {routine.isSaving ? "Saving..." : "Save Schedules"}
-          </Button>
+          <div className="flex items-center gap-2">
+            {routine.isDraftModified ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={routine.isLoading || routine.isSaving}
+                onClick={routine.cancelDraft}
+                className="h-9 rounded-lg px-4 text-[12px] font-bold"
+              >
+                Cancel
+              </Button>
+            ) : null}
+
+            <Button
+              type="button"
+              disabled={
+                routine.isSaving ||
+                routine.isLoading ||
+                !routine.isDraftModified ||
+                !routine.canManage
+              }
+              onClick={() => void routine.saveSchedule()}
+              className="h-9 rounded-lg px-4 text-[12px] font-bold"
+            >
+              <Save className="mr-2 size-3.5" />
+              {routine.isSaving ? "Saving..." : "Save Schedules"}
+            </Button>
+          </div>
         </div>
       </div>
     </section>

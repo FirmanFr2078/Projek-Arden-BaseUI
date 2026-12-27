@@ -147,6 +147,14 @@ export function useRoutineSchedule() {
     }
   }, [canManage, schedule])
 
+  /**
+   * Batalkan draft: kembali ke kondisi TERSIMPAN terakhir, bukan
+   * ke default pabrik. Tidak menyentuh server sama sekali.
+   */
+  const cancelDraft = useCallback(() => {
+    setSchedule(savedSchedule)
+  }, [savedSchedule])
+
   return {
     schedule,
     canManage,
@@ -158,6 +166,7 @@ export function useRoutineSchedule() {
       JSON.stringify(savedSchedule),
     updateDay,
     toggleDayPrayer,
+    cancelDraft,
     saveSchedule,
     reload: loadSchedule,
   }
