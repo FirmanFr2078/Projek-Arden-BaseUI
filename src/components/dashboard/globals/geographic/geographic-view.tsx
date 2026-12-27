@@ -90,19 +90,33 @@ export function GeographicView() {
             </div>
           </div>
 
-          <Button
-            type="button"
-            disabled={
-              geo.isSaving ||
-              geo.isLoading ||
-              !geo.isDraftModified
-            }
-            onClick={geo.saveSettings}
-            className="h-9 rounded-lg px-4 text-[12px] font-bold"
-          >
-            <Save className="mr-2 size-3.5" />
-            {geo.isSaving ? "Saving..." : "Save Config"}
-          </Button>
+          <div className="flex items-center gap-2">
+            {geo.isDraftModified ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={geo.isLoading || geo.isSaving}
+                onClick={geo.cancelDraft}
+                className="h-9 rounded-lg px-4 text-[12px] font-bold"
+              >
+                Cancel
+              </Button>
+            ) : null}
+
+            <Button
+              type="button"
+              disabled={
+                geo.isSaving ||
+                geo.isLoading ||
+                !geo.isDraftModified
+              }
+              onClick={geo.saveSettings}
+              className="h-9 rounded-lg px-4 text-[12px] font-bold"
+            >
+              <Save className="mr-2 size-3.5" />
+              {geo.isSaving ? "Saving..." : "Save Config"}
+            </Button>
+          </div>
         </div>
       </div>
     </section>

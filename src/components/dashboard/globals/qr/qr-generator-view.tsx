@@ -61,6 +61,7 @@ export function QRGeneratorView() {
               onSyncCustomColorsToGlobal={qr.syncCustomColorsToGlobal}
               onSelectLogo={qr.selectLogo}
               onRemoveLogo={qr.removeLogo}
+              onCancel={qr.cancelDraft}
               onSave={qr.saveSettings}
             />
           </div>

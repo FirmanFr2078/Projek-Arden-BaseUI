@@ -138,6 +138,14 @@ export function useGeographicSettings() {
     }
   }, [canManage, settings])
 
+  /**
+   * Batalkan draft: kembali ke kondisi TERSIMPAN terakhir, bukan ke
+   * default pabrik. Tidak menyentuh server sama sekali.
+   */
+  const cancelDraft = useCallback(() => {
+    setSettings(savedSettings)
+  }, [savedSettings])
+
   return {
     settings,
     canManage,
@@ -148,6 +156,7 @@ export function useGeographicSettings() {
       JSON.stringify(settings) !==
       JSON.stringify(savedSettings),
     updateField,
+    cancelDraft,
     saveSettings,
     reload: loadSettings,
   }

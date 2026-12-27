@@ -274,6 +274,20 @@ export function useQrSettings() {
     ],
   )
 
+  /**
+   * Batalkan draft: kembali ke kondisi TERSIMPAN terakhir (bukan ke
+   * default pabrik), DAN bersihkan state logo yang masih "pending"
+   * (file baru / penanda hapus) — keduanya bukan bagian dari
+   * `settings`, jadi gak ikut ke-reset otomatis cuma lewat
+   * setSettings(savedSettings). Tidak menyentuh server sama sekali.
+   */
+  const cancelDraft = useCallback(() => {
+    setSettings(savedSettings)
+    setPendingLogoFile(null)
+    setPendingLogoPreviewUrl(null)
+    setLogoRemoved(false)
+  }, [savedSettings])
+
   // URL yang SEHARUSNYA ditampilkan di preview & thumbnail:
   // prioritas ke blob lokal (logo baru dipilih, belum disimpan),
   // lalu status "sudah dihapus tapi belum disave", baru fallback
@@ -304,6 +318,7 @@ export function useQrSettings() {
     syncCustomColorsToGlobal,
     selectLogo,
     removeLogo,
+    cancelDraft,
     saveSettings,
     reload: loadSettings,
   }

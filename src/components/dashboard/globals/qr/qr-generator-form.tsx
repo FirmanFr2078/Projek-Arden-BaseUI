@@ -41,6 +41,7 @@ type QRGeneratorFormProps = {
   onSyncCustomColorsToGlobal: () => void
   onSelectLogo: (file: File) => void
   onRemoveLogo: () => void
+  onCancel: () => void
   onSave: () => void
 }
 
@@ -81,6 +82,7 @@ export function QRGeneratorForm({
   onSyncCustomColorsToGlobal,
   onSelectLogo,
   onRemoveLogo,
+  onCancel,
   onSave,
 }: QRGeneratorFormProps) {
   const disabled =
@@ -639,15 +641,29 @@ export function QRGeneratorForm({
           </div>
         </div>
 
-        <Button
-          type="button"
-          disabled={disabled || !isDraftModified}
-          onClick={onSave}
-          className="h-9 rounded-lg px-4 text-[12px] font-bold"
-        >
-          <Save className="mr-2 size-3.5" />
-          {isSaving ? "Saving..." : "Save QR Engine"}
-        </Button>
+        <div className="flex items-center gap-2">
+          {isDraftModified ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isLoading || isSaving}
+              onClick={onCancel}
+              className="h-9 rounded-lg px-4 text-[12px] font-bold"
+            >
+              Cancel
+            </Button>
+          ) : null}
+
+          <Button
+            type="button"
+            disabled={disabled || !isDraftModified}
+            onClick={onSave}
+            className="h-9 rounded-lg px-4 text-[12px] font-bold"
+          >
+            <Save className="mr-2 size-3.5" />
+            {isSaving ? "Saving..." : "Save QR Engine"}
+          </Button>
+        </div>
       </div>
     </div>
   )
