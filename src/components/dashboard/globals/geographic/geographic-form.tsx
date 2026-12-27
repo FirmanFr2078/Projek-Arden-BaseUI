@@ -18,7 +18,7 @@ const triggerClass =
   "flex data-[size=default]:h-9 w-full items-center justify-between rounded-xl border border-border/50 bg-background/60 px-3 text-[13px] font-medium shadow-inner transition-colors duration-300 hover:border-foreground/30 data-[state=open]:border-foreground/40 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
 
 const inputClass =
-  "h-9 rounded-xl border-border/50 bg-background/60 shadow-inner transition-colors duration-300 hover:border-foreground/30 focus-visible:border-foreground/40"
+  "h-9 rounded-xl border-border/50 bg-background/60 shadow-inner transition-colors duration-300 hover:border-foreground/30 focus-visible:border-foreground/40 focus-visible:ring-0"
 
 const COUNTRY_ITEMS = [{ value: "Indonesia", label: "Indonesia" }]
 const METHOD_ITEMS = [{ value: "20", label: "Kemenag RI" }]
