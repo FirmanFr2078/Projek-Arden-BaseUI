@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { GeographicSettings } from "@/types/geographic"
 
 const triggerClass =
@@ -40,7 +41,41 @@ export function GeographicForm({
   isSaving,
   onChange,
 }: GeographicFormProps) {
-  const disabled = isLoading || isSaving || !canManage
+  // Selagi fetch awal berlangsung, tampilkan skeleton — BUKAN form
+  // asli dalam keadaan disabled. Kalau pakai disabled, browser
+  // nampilin cursor "not-allowed" yang kesannya "gak boleh/error",
+  // padahal cuma lagi nunggu data. Skeleton lebih jelas nunjukin
+  // "lagi loading", sesuai yang kamu mau.
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="space-y-2">
+          <Label className="flex items-center gap-2 text-[12.5px] font-semibold">
+            <Globe className="size-4" /> Country
+          </Label>
+          <Skeleton className="h-9 w-full rounded-xl" />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="flex items-center gap-2 text-[12.5px] font-semibold">
+            <MapPin className="size-4 text-primary" /> City /
+            Region
+          </Label>
+          <Skeleton className="h-9 w-full rounded-xl" />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="flex items-center gap-2 text-[12.5px] font-semibold">
+            <Calculator className="size-4" /> Calculation
+            Method
+          </Label>
+          <Skeleton className="h-9 w-full rounded-xl" />
+        </div>
+      </div>
+    )
+  }
+
+  const disabled = isSaving || !canManage
 
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-3">

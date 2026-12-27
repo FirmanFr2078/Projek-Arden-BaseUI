@@ -36,26 +36,14 @@ function includesValue<T extends readonly string[]>(
 }
 
 /**
- * Plafon INPUT tertinggi untuk "maxDuration" di mode custom. Sengaja
- * 1 lebih kecil dari FLOW_OVER_LIMIT_CEILING (30) supaya segmen
- * "Over" (hari setelah Max) selalu kebagian minimal 1 hari sampai
- * akhir plafon bulan.
- */
-const CUSTOM_MAX_DURATION_CEILING = FLOW_OVER_LIMIT_CEILING - 1
-
-/**
  * Validasi & normalisasi form "Flow" (durasi haid).
  *
  * - referenceSource = mazhab/medis → 4 angka DIPAKSA dari preset,
- *   angka kiriman body diabaikan. Ini mencegah label referensi dan
- *   angka yang tersimpan jadi tidak sinkron.
- * - referenceSource = "custom" → 3 angka (min/standard/max) wajib
- *   dari body, divalidasi urut naik KETAT (min < standard < max,
- *   dan max maksimal 29). "overLimit" TIDAK lagi diisi manual — ia
- *   SELALU dipaksa = FLOW_OVER_LIMIT_CEILING (30), karena "Over"
- *   sekarang berarti "hari setelah Max sampai akhir bulan", bukan
- *   rentang dengan batas atas sendiri. Nilai overLimit dari body
- *   (kalau ada) diabaikan sepenuhnya.
+ *   angka kiriman body diabaikan.
+ * - referenceSource = "custom" → 4 angka (min/standard/max/over)
+ *   wajib dari body, divalidasi urut naik ketat
+ *   (min < standard < max < over), dan over maksimal
+ *   FLOW_OVER_LIMIT_CEILING (30) hari.
  */
 export function normalizeFlowSettings(raw: unknown): FlowSettings {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
@@ -97,6 +85,7 @@ export function normalizeFlowSettings(raw: unknown): FlowSettings {
     DEFAULT_FLOW_SETTINGS.standardDuration,
   )
   const maxDuration = readNumber(input, "maxDuration", DEFAULT_FLOW_SETTINGS.maxDuration)
+  const overLimit = readNumber(input, "overLimit", DEFAULT_FLOW_SETTINGS.overLimit)
 
   const errors: Record<string, string> = {}
   const isWholeNumber = (value: number) => Number.isInteger(value)
@@ -109,23 +98,21 @@ export function normalizeFlowSettings(raw: unknown): FlowSettings {
     errors.standardDuration = "Standard harus lebih besar dari Minimum."
   }
 
+  if (!isWholeNumber(maxDuration) || maxDuration <= standardDuration) {
+    errors.maxDuration = "Maximum harus lebih besar dari Standard."
+  }
+
   if (
-    !isWholeNumber(maxDuration) ||
-    maxDuration <= standardDuration ||
-    maxDuration > CUSTOM_MAX_DURATION_CEILING
+    !isWholeNumber(overLimit) ||
+    overLimit <= maxDuration ||
+    overLimit > FLOW_OVER_LIMIT_CEILING
   ) {
-    errors.maxDuration = `Maximum harus lebih besar dari Standard dan maksimal ${CUSTOM_MAX_DURATION_CEILING} hari (menyisakan ruang untuk Over).`
+    errors.overLimit = `Over harus lebih besar dari Maximum dan maksimal ${FLOW_OVER_LIMIT_CEILING} hari.`
   }
 
   if (Object.keys(errors).length > 0) {
     throw new DataError("VALIDATION_FAILED", "Pengaturan Flow tidak valid.", errors)
   }
 
-  return {
-    referenceSource: "custom",
-    minDuration,
-    standardDuration,
-    maxDuration,
-    overLimit: FLOW_OVER_LIMIT_CEILING,
-  }
+  return { referenceSource: "custom", minDuration, standardDuration, maxDuration, overLimit }
 }

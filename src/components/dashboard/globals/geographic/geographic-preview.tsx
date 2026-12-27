@@ -83,7 +83,7 @@ export function GeographicPreview({
 
       <CollapsibleContent className="border-t border-border/40 px-4 pb-4">
         <div className="flex items-center gap-4 pt-4">
-          <p className="font-mono text-2xl font-bold tracking-wider">
+          <p className="font-mono text-2xl leading-none font-bold tracking-wider">
             {formattedTime}
           </p>
 

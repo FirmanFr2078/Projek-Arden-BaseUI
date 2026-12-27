@@ -30,14 +30,14 @@ const REFERENCE_OPTIONS: { value: FlowReferenceSource; label: string; descriptio
 
 /**
  * 1 rumus dipakai rata untuk KE-4 segmen (termasuk Over) — tidak
- * ada cabang "≥" khusus. Over sekarang dijamin selalu punya
- * minimal 1 hari (lihat cascadeOrdering di hook), jadi start<=end
- * selalu benar dan fungsi ini tidak akan lagi balikin null untuk Over.
+ * ada cabang "≥" khusus.
  */
 function formatRange(start: number, end: number) {
   if (start > end) return null
   return start === end ? `Hari ${start}` : `${start}-${end} Hari`
 }
+
+type FieldLabel = "Minimum" | "Standard" | "Maximum" | "Over"
 
 export function FlowView() {
   const flow = useFlowSettings()
@@ -47,7 +47,7 @@ export function FlowView() {
   const total = overLimit || 1
   const segments = [
     {
-      label: "Minimum",
+      label: "Minimum" as const,
       days: minDuration,
       textClassName: "text-sky-600 dark:text-sky-400",
       barClassName: "bg-sky-500/60",
@@ -55,7 +55,7 @@ export function FlowView() {
       range: formatRange(1, minDuration),
     },
     {
-      label: "Standard",
+      label: "Standard" as const,
       days: standardDuration - minDuration,
       textClassName: "text-emerald-600 dark:text-emerald-400",
       barClassName: "bg-emerald-500/60",
@@ -63,7 +63,7 @@ export function FlowView() {
       range: formatRange(minDuration + 1, standardDuration),
     },
     {
-      label: "Maximum",
+      label: "Maximum" as const,
       days: maxDuration - standardDuration,
       textClassName: "text-amber-600 dark:text-amber-400",
       barClassName: "bg-amber-500/60",
@@ -71,21 +71,41 @@ export function FlowView() {
       range: formatRange(standardDuration + 1, maxDuration),
     },
     {
-      label: "Over",
+      label: "Over" as const,
       days: overLimit - maxDuration,
       textClassName: "text-rose-600 dark:text-rose-400",
       barClassName: "bg-rose-500/60",
       icon: Clock,
       range: formatRange(maxDuration + 1, overLimit),
     },
-  ] as const
+  ]
 
-  const fieldOf = (label: "Minimum" | "Standard" | "Maximum") =>
+  const fieldOf = (label: FieldLabel) =>
     ({
       Minimum: "minDuration",
       Standard: "standardDuration",
       Maximum: "maxDuration",
-    })[label] as "minDuration" | "standardDuration" | "maxDuration"
+      Over: "overLimit",
+    })[label] as "minDuration" | "standardDuration" | "maxDuration" | "overLimit"
+
+  /**
+   * Batas tiap stepper mengikuti tetangganya SAAT INI — persis pola
+   * V3 (`min`/`max` dihitung dari `phase.calculated.*`), cuma di
+   * sini benar-benar ditegakkan oleh NumberStepper, bukan cuma
+   * hiasan visual.
+   */
+  const boundsOf = (label: FieldLabel): { min: number; max: number } => {
+    switch (label) {
+      case "Minimum":
+        return { min: 1, max: standardDuration - 1 }
+      case "Standard":
+        return { min: minDuration + 1, max: maxDuration - 1 }
+      case "Maximum":
+        return { min: standardDuration + 1, max: overLimit - 1 }
+      case "Over":
+        return { min: maxDuration + 1, max: FLOW_OVER_LIMIT_CEILING }
+    }
+  }
 
   return (
     <section className="rounded-3xl border border-border/60 bg-card shadow-lg">
@@ -112,9 +132,9 @@ export function FlowView() {
 
         {/*
           Pas masih loading, SELURUH isi di bawah ini dikunci total:
-          pointer-events-none mematikan klik DAN hover (border/bg hover
-          jadi nggak ikut menyala). Kursor sengaja TIDAK diubah —
-          biar tetap kursor biasa, cuma memang nggak merespons apa-apa.
+          pointer-events-none mematikan klik DAN hover. Kursor sengaja
+          TIDAK diubah — tetap kursor biasa, cuma memang nggak
+          merespons apa-apa.
         */}
         <div className={cn(flow.isLoading && "pointer-events-none select-none")}>
           {/* ===== Algorithm Simulation ===== */}
@@ -173,7 +193,7 @@ export function FlowView() {
               <p className="text-[13px] font-bold">Nilai Ambang Batas</p>
               <p className="text-[11px] text-muted-foreground">
                 Default mengikuti referensi ahli di bawah. Aktifkan untuk mengatur Minimum,
-                Standard, dan Maximum secara manual (Over otomatis mengikuti Maximum).
+                Standard, Maximum, dan Over secara manual.
               </p>
             </div>
 
@@ -192,7 +212,7 @@ export function FlowView() {
             </span>
           </button>
 
-          {/* ===== Crossfade: list Referensi Ahli <-> kartu input manual ===== */}
+          {/* ===== Crossfade: list Referensi Ahli <-> 4 kartu input manual ===== */}
           {flow.isLoading ? (
             <Skeleton className="mt-4 h-40 w-full rounded-2xl" />
           ) : (
@@ -241,30 +261,8 @@ export function FlowView() {
                 <div className="overflow-hidden">
                   <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                     {segments.map((segment) => {
-                      if (segment.label === "Over") {
-                        return (
-                          <div
-                            key={segment.label}
-                            className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/40 bg-background/20 p-4"
-                          >
-                            <div className="flex items-center gap-1.5">
-                              <segment.icon className={cn("size-4", segment.textClassName)} />
-                              <span className="text-[13px] font-bold">{segment.label}</span>
-                            </div>
-
-                            <div className="flex flex-col items-center gap-0.5">
-                              <span className="text-[12px] font-semibold text-muted-foreground">
-                                Otomatis
-                              </span>
-                              <span className="text-[11px] text-muted-foreground">
-                                Hari {maxDuration + 1}–{FLOW_OVER_LIMIT_CEILING}
-                              </span>
-                            </div>
-                          </div>
-                        )
-                      }
-
                       const field = fieldOf(segment.label)
+                      const bounds = boundsOf(segment.label)
                       const value = flow.settings[field]
 
                       return (
@@ -280,8 +278,8 @@ export function FlowView() {
                           <div className="flex items-center gap-2">
                             <NumberStepper
                               value={value}
-                              min={1}
-                              max={FLOW_OVER_LIMIT_CEILING}
+                              min={bounds.min}
+                              max={bounds.max}
                               disabled={flow.isLoading}
                               onChange={(next) => flow.updateCustomField(field, next)}
                             />
@@ -298,7 +296,7 @@ export function FlowView() {
 
           {/* ===== status & simpan ===== */}
           {flow.isLoading ? (
-            <Skeleton className="mt-6 h-18 w-full rounded-xl" />
+            <Skeleton className="mt-6 h-[72px] w-full rounded-xl" />
           ) : (
             <div
               className={cn(
@@ -336,17 +334,31 @@ export function FlowView() {
                 </div>
               </div>
 
-              <Button
-                type="button"
-                disabled={
-                  !flow.canManage || flow.isLoading || flow.isSaving || !flow.isDraftModified
-                }
-                onClick={flow.saveSettings}
-                className="h-9 rounded-lg px-4 text-[12px] font-bold"
-              >
-                <Save className="mr-2 size-3.5" />
-                {flow.isSaving ? "Saving..." : "Save Config"}
-              </Button>
+              <div className="flex items-center gap-2">
+                {flow.isDraftModified ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={flow.isLoading || flow.isSaving}
+                    onClick={flow.cancelDraft}
+                    className="h-9 rounded-lg px-4 text-[12px] font-bold"
+                  >
+                    Cancel
+                  </Button>
+                ) : null}
+
+                <Button
+                  type="button"
+                  disabled={
+                    !flow.canManage || flow.isLoading || flow.isSaving || !flow.isDraftModified
+                  }
+                  onClick={flow.saveSettings}
+                  className="h-9 rounded-lg px-4 text-[12px] font-bold"
+                >
+                  <Save className="mr-2 size-3.5" />
+                  {flow.isSaving ? "Saving..." : "Save Config"}
+                </Button>
+              </div>
             </div>
           )}
         </div>
