@@ -75,6 +75,19 @@ Dipakai kalau anak-anaknya SELALU dibuka/dikelola bareng oleh orang yang sama �
   `database/geographic.service.ts`, `database/qr.service.ts`, `database/flow.service.ts`, `database/routine.service.ts`
   `app/api/geographic/route.ts`, `app/api/qr/route.ts`, `app/api/flow/route.ts`, `app/api/routine/route.ts`
 
+### Cakupan tanggung jawab tiap section Pola B
+
+Section Pola B bukan wadah bebas — tiap section punya **cakupan tanggung jawab sendiri** yang menentukan fitur mana boleh masuk ke situ:
+
+| Section | Cakupan |
+|---|---|
+| **Globals** | Utilitas yang dipakai LINTAS banyak halaman/fitur lain (QR generator dipakai di banyak tempat, Geographic jadi acuan lokasi untuk fitur lain) |
+| **Phases** | Konfigurasi ambang/fase terkait siklus menstruasi |
+| **Planning** | Segala jenis penjadwalan rutin |
+| **Bridges** | Integrasi ke sistem/API di LUAR aplikasi (provider pihak ketiga) |
+
+Kalau satu fitur MEMBACA data dari section lain, itu cuma **dependency**, bukan berarti fitur itu pindah scope. Contoh: Prayer Integration (di Bridges) membaca setting kota dari Geographic (di Globals) untuk menentukan koordinat sinkronisasi — itu tidak membuat Prayer Integration jadi bagian Globals. Tentukan section berdasarkan APA fiturnya (sifat/fungsi fitur itu sendiri), bukan DARI MANA ia mengambil data.
+
 ### Pola C — Halaman polos berdiri sendiri (contoh: Home, Akademik, Rekapitulasi)
 
 Dipakai kalau fiturnya cuma satu, berdiri sendiri, dan tidak dibayangkan akan punya "saudara" di bawah payung yang sama.
@@ -316,6 +329,7 @@ Untuk dashboard, jangan letakkan data fetch kompleks di `page.tsx` hanya karena 
 | Globals — QR generator | B | Ada | Ada | Ada (`/api/qr`, `/api/qr/logo`) | Aktif |
 | Phases — Flow | B | Ada | Ada | Ada (`/api/flow`) | Aktif |
 | Planning — Routine | B | Ada | Ada | Ada (`/api/routine`) | Aktif |
+| Bridges — Prayer Integration | B (rencana) | Schema siap (`tbl_prayers`) | Belum | Belum | Belum |
 | Profile/Connections | C (rencana) | Schema siap | Belum | Belum | Belum |
 | Attendance | C (rencana) | Schema siap | Belum | Belum | Belum |
 | Akademik | C (rencana) | Schema siap | Belum | Belum | Belum |

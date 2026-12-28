@@ -44,6 +44,7 @@ Audit sebelumnya mencatat bahwa implementasi Users (page, `user-actions-menu.tsx
 | `00-START-HERE.md`, `01-ARCHITECTURE-AND-FEATURE-FLOW.md` | Directory Users dan Globals QR generator sempat tercatat "belum committed"/"belum diterapkan" | Keduanya sudah committed dan operasional (engine+database+API+hook+UI); diperbarui pada audit lanjutan ini |
 | `00-START-HERE.md`, `02-SECURITY-ACTIVITY-AND-DATA.md`, `03-CONFIGURATION-UI-AND-DECISIONS.md` | Geographic, Flow (Phases), dan Routine (Planning) sempat tercatat "belum diterapkan"; Storage helper sempat tercatat belum dipakai | Ketiga fitur sudah operasional penuh (engine+database+API+hook+UI); Storage sudah dipagari `server-only` dan dipakai upload logo QR |
 | `01-ARCHITECTURE-AND-FEATURE-FLOW.md` | Belum ada penjelasan pola Section (beranak-rute vs satu-rute-multi-fitur) vs halaman polos | Ditambahkan bagian 2 "Tiga pola halaman dashboard" (Pola A/B/C) |
+| `00-START-HERE.md`, `04-PROJECT-RECAP-AND-V3-MIGRATION.md` | Prayer sync sempat dicatat sebagai bagian Globals, dan "bridges" sempat disamakan statusnya dengan domain lama yang belum jelas (dispatch/gatekeeper) | Prayer sync (rencana: Prayer Integration) adalah section Bridges tersendiri (Pola B) — baca setting dari Geographic cuma dependency data, bukan perpindahan scope; lihat [01](./01-ARCHITECTURE-AND-FEATURE-FLOW.md#2-tiga-pola-halaman-dashboard) untuk definisi cakupan tiap section |
 | Semua dokumen | Tidak ada snapshot Git atau pemisahan committed vs uncommitted | Dokumen ini menjadi catatan rekap terpisah |
 
 ## 4. Perbandingan langsung V3 → V4
@@ -71,8 +72,8 @@ Berikut ada di V3 sebagai route atau source, tetapi tidak muncul sebagai jalur o
 - Mobile Pelaksana: `/go`, `/me`, queue, history, guide, settings, bottom dock, status card, dan input manual.
 - Offline/PWA: service worker, manifest, cache attendance/history/student/profile, offline gatekeeper, dan sync queue.
 - Attendance dan menstrual: route API, service, mobile hook/UI, periode menstruasi, dan feedback operasional.
-- Globals bagian prayer sync (geographic dan QR generator sudah terpindah).
-- Dashboard domain lama: bridges, dispatch, gatekeeper, rekapitulasi, dan chart/home analytics. (Phases dan Planning sudah terpindah sebagai Flow dan Routine.)
+- Bridges (section baru, belum ada padanan Pola B-nya sendiri di V3): Prayer Integration — sinkronisasi jadwal sholat ke Aladhan.com, padanan V3-nya `sync.service.ts` (`src/app/api/prayers/sync`, `src/app/api/prayers/copy-fallback`, dependency baca ke `src/app/api/prayers/geographic`). Sempat salah dicatat sebagai bagian Globals; sudah dikoreksi — lihat baris koreksi di bagian 3.
+- Dashboard domain lama yang belum jelas pemetaannya: dispatch, gatekeeper, rekapitulasi, dan chart/home analytics. (Phases dan Planning sudah terpindah sebagai Flow dan Routine; Bridges sudah dipisah di atas sebagai section baru yang jelas statusnya, bukan lagi bagian "domain lama" yang belum dipetakan.)
 - Upload/profile/connections: upload route, profile settings, Supabase Storage flow, OAuth callback/linking, dan connection management.
 - Supporting assets: icon PWA, manifest, banner/background, serta beberapa asset visual V3.
 
@@ -98,7 +99,26 @@ Catatan: model untuk area tersebut masih ada di `prisma/schema.prisma` V4 (`tbl_
 
 1. ~~Verifikasi duplikasi `qr-engine.ts`.~~ Selesai — `src/engine/qr-engine.ts` (fungsi murni validasi/normalize/buildQrRendererOptions) dan `src/lib/qr-engine.ts` (class `QREngine` pembungkus `qr-code-styling`) memang punya tanggung jawab berbeda, bukan file nyasar.
 2. ~~Geographic dan Routine.~~ Selesai — lihat fondasi V4 di bagian 2.
-3. Lanjutkan ke prayer cache/sync → attendance record/view → menstruation/warning/recap. Setiap mutation perlu validasi server, capability spesifik, transaction bila perlu, dan audit event.
+3. Lanjutkan ke attendance record/view → menstruation/warning/recap. Setiap mutation perlu validasi server, capability spesifik, transaction bila perlu, dan audit event.
+
+### Tahap C.1 — Bridges (section baru, Pola B)
+
+Prayer sync BUKAN bagian Globals — ia punya section Pola B sendiri bernama Bridges, khusus integrasi ke sistem/API di luar aplikasi (lihat definisi cakupan section di [01](./01-ARCHITECTURE-AND-FEATURE-FLOW.md#2-tiga-pola-halaman-dashboard)). Fitur pertamanya: **Prayer Integration** (slug konsisten `prayer-integration` di semua layer), padanan `sync.service.ts`/`copy-fallback` di V3 (`src/app/api/prayers/sync`, `src/app/api/prayers/copy-fallback`). Dependency baca-saja ke `geographic.service` V4 — toggle on/off Prayer Integration TIDAK numpang ke kolom `is_api_active` milik Geographic seperti di V3, tapi pakai field miliknya sendiri di tabel Bridges.
+
+Rancangan path (ikut Pola B):
+
+| Jenis | Path |
+|---|---|
+| Halaman | **tidak ada file baru di level route lain** — route `/dashboard/bridges` baru, satu `page.tsx` merender `<PrayerIntegrationView />` |
+| Capability baru | `bridges.view` / `bridges.manage` (di `types/access.ts` + `access-engine.ts`, pola sama seperti saat bikin `phases.*`) |
+| Komponen | `src/components/dashboard/bridges/prayer-integration/prayer-integration-view.tsx` |
+| Hook | `src/hooks/desktop/bridges/prayer-integration/use-prayer-integration.ts` |
+| Database | `src/database/prayer-integration.service.ts` |
+| Engine | `src/engine/prayer-integration-engine.ts` |
+| Types | `src/types/prayer-integration.ts` |
+| API | `src/app/api/prayer-integration/route.ts` (cache harian) + `src/app/api/prayer-integration/fallback/route.ts` (copy fallback) |
+
+Belum dikerjakan sama sekali — baru keputusan nama, section, dan path. Catatan: fitur "routine" V3 di `src/app/api/prayers/routine/route.ts` BUKAN bagian Prayer Integration (tidak dipakai oleh `use-aladhan.ts` V3) — kemungkinan fitur terpisah, belum ada keputusan masuk section mana.
 
 ### Tahap D — Mobile Pelaksana dan offline
 

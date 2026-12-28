@@ -47,7 +47,7 @@ Dokumen ini bukan spesifikasi produk lengkap dan bukan bukti bahwa semua schema,
 ### BELUM DITERAPKAN
 
 - Profile, connections/OAuth, activity log UI, attendance, akademik, realtime, dan mobile Pelaksana.
-- Globals bagian prayer sync (geographic dan QR generator sudah aktif; routine juga sudah aktif, tetapi berakhir di section Planning, bukan di Globals).
+- Bridges (section baru, rencana): integrasi ke sistem luar aplikasi, dimulai dari Prayer Integration (sinkronisasi jadwal sholat ke Aladhan.com — padanan V3: `sync.service.ts`). Prayer Integration BUKAN bagian Globals meski ia membaca setting lokasi dari Geographic — itu cuma dependency data, bukan perpindahan scope (lihat [01](./01-ARCHITECTURE-AND-FEATURE-FLOW.md#2-tiga-pola-halaman-dashboard)).
 - Rate limiting login, standar CSRF untuk API mutasi, dan automated test suite.
 
 ## Aturan inti sebelum bekerja
