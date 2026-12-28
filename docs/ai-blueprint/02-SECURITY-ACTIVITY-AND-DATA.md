@@ -126,7 +126,7 @@ Matcher yang ditemukan:
 
 ## 5. Activity audit trail
 
-### Status: AKTIF untuk Auth, seed, dan sebagian Directory
+### Status: AKTIF untuk Auth, seed, Directory, dan mutation Globals/Phases/Planning
 
 Data audit disimpan di `tbl_activity_logs`, dengan normalisasi pada:
 
@@ -241,6 +241,8 @@ metadata               → data unik provider
 
 Belum ada callback OAuth, linking UI, API, atau login provider. Jangan menganggap Connections selesai hanya karena tabel sudah ada.
 
-### Domain lain — BELUM DITERAPKAN
+### Domain lain
 
-`tbl_students`, `tbl_classes`, `tbl_attendance`, Globals, prayers, QR, dan domain lain berada di schema/migration, tetapi belum memiliki full feature path V.4.
+`tbl_students` dan `tbl_classes` sudah memiliki full feature path V.4 (Directory). `tbl_qr_generator` (Globals QR), `tbl_geographic` (Globals Geographic), `tbl_flow_settings` (Phases Flow), dan `tbl_routine` (Planning Routine) juga sudah memiliki full feature path V.4.
+
+`tbl_attendance`, `tbl_prayers` (bagian sync), `tbl_menstruation_periods`, serta tabel recap/warning/notification masih **BELUM DITERAPKAN** — schema tersedia di migration, tetapi belum punya engine/database service/API/hook/UI.

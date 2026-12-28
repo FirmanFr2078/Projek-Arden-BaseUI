@@ -18,7 +18,7 @@ Dokumen ini bukan spesifikasi produk lengkap dan bukan bukti bahwa semua schema,
 | Auth lokal | `bcrypt`, JWT `jose`, cookie `httpOnly` | **AKTIF** |
 | UI primitive | shadcn/ui yang memakai `@base-ui/react` | **AKTIF** |
 | Styling | Tailwind CSS 4 + `tw-animate-css` | **AKTIF** |
-| Storage | Supabase Storage helper | **TRANSISI**: helper ada, flow upload belum ada |
+| Storage | Supabase Storage helper | **AKTIF** untuk QR logo (`/api/qr/logo`, bucket `images/qr-code`); avatar Profile belum dipakai |
 | OAuth | model `tbl_connections` | **BELUM DITERAPKAN** |
 | Mobile/Pelaksana | access policy `/go` dan `/me` | **BELUM DITERAPKAN**: page/layout belum ada |
 
@@ -34,6 +34,9 @@ Dokumen ini bukan spesifikasi produk lengkap dan bukan bukti bahwa semua schema,
 - Shell dashboard desktop: sidebar, breadcrumb, preview Admin → Pemantau, identity user, logout.
 - Directory users: daftar akun, ringkasan total/aktif/online/nonaktif, create/edit, reset password, revoke session, dan delete dengan audit. Sudah committed; lihat [rekap proyek dan migrasi v3](./04-PROJECT-RECAP-AND-V3-MIGRATION.md).
 - Globals QR generator: kustomisasi visual QR code (shape/warna/logo) via `/api/qr` dan `/api/qr/logo`, didukung `qr-engine`/`qr.service`, dan halaman `dashboard/globals`.
+- Globals Geographic: pengaturan kota/metode geolokasi via `/api/geographic`, didukung `geographic-engine`/`geographic.service`, satu halaman dengan QR generator di `dashboard/globals`.
+- Phases Flow: konfigurasi 4-Phase Time Range (durasi haid) via `/api/flow`, didukung `flow-engine`/`flow.service`, halaman `dashboard/phases`.
+- Planning Routine: jadwal hari aktif sekolah dan sholat yang ditrack via `/api/routine`, didukung `routine-engine`/`routine.service`, halaman `dashboard/planning`.
 
 ### SEMENTARA
 
@@ -44,7 +47,7 @@ Dokumen ini bukan spesifikasi produk lengkap dan bukan bukti bahwa semua schema,
 ### BELUM DITERAPKAN
 
 - Profile, connections/OAuth, activity log UI, attendance, akademik, realtime, dan mobile Pelaksana.
-- Globals bagian geographic, routine, dan prayer sync (di luar QR generator yang sudah aktif).
+- Globals bagian prayer sync (geographic dan QR generator sudah aktif; routine juga sudah aktif, tetapi berakhir di section Planning, bukan di Globals).
 - Rate limiting login, standar CSRF untuk API mutasi, dan automated test suite.
 
 ## Aturan inti sebelum bekerja

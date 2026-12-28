@@ -22,7 +22,10 @@ Schema Prisma V4 masih memuat semua model domain yang ada di V3. Itu berarti str
 - Directory classes: schema, service, API, hook, form/table UI, normalisasi, validasi, slug, dan audit.
 - Directory students: schema, service, API, hook, form/table UI, import/export, dan transfer antar kelas.
 - Directory users: schema, service, API, hook, form/table UI, reset password, revoke session, dan delete dengan alasan lock dari server. Sudah committed (commit `eca2ebe`, "perbaruan fitur generate qr").
-- Globals QR generator: engine (`qr-engine`), service (`qr.service`), API (`/api/qr`, `/api/qr/logo`), hook (`src/hooks/desktop/globals`), dan UI generator studio di `dashboard/globals`.
+- Globals QR generator: engine (`qr-engine`), service (`qr.service`), API (`/api/qr`, `/api/qr/logo`), hook (`src/hooks/desktop/globals/qr`), dan UI generator studio di `dashboard/globals`.
+- Globals Geographic: engine (`geographic-engine`), service (`geographic.service`), API (`/api/geographic`), hook (`src/hooks/desktop/globals/geographic`), satu halaman dengan QR generator.
+- Phases Flow: engine (`flow-engine`), service (`flow.service`), API (`/api/flow`), hook (`src/hooks/desktop/phases/flow`), UI di `dashboard/phases`.
+- Planning Routine: engine (`routine-engine`), service (`routine.service`), API (`/api/routine`), hook (`src/hooks/desktop/planning/routine`), UI di `dashboard/planning`. Section (`planning.*`) dan feature (`Routine`) sengaja punya identitas berbeda — lihat [01](./01-ARCHITECTURE-AND-FEATURE-FLOW.md#2-tiga-pola-halaman-dashboard) Pola B.
 - Heartbeat auth: API route, service helper, hook, serta presence UI.
 
 ### Riwayat: perubahan lokal yang sempat belum committed
@@ -39,6 +42,8 @@ Audit sebelumnya mencatat bahwa implementasi Users (page, `user-actions-menu.tsx
 | `02-SECURITY-ACTIVITY-AND-DATA.md` | Activity disebut hanya dipakai Auth/seed | Audit sudah tersedia untuk Directory; UI activity tetap belum ada |
 | `03-CONFIGURATION-UI-AND-DECISIONS.md` | `next.config.ts` belum diverifikasi | File ada dan merupakan konfigurasi aktif; PWA/mobile V3 tetap belum dipindahkan ke V4 |
 | `00-START-HERE.md`, `01-ARCHITECTURE-AND-FEATURE-FLOW.md` | Directory Users dan Globals QR generator sempat tercatat "belum committed"/"belum diterapkan" | Keduanya sudah committed dan operasional (engine+database+API+hook+UI); diperbarui pada audit lanjutan ini |
+| `00-START-HERE.md`, `02-SECURITY-ACTIVITY-AND-DATA.md`, `03-CONFIGURATION-UI-AND-DECISIONS.md` | Geographic, Flow (Phases), dan Routine (Planning) sempat tercatat "belum diterapkan"; Storage helper sempat tercatat belum dipakai | Ketiga fitur sudah operasional penuh (engine+database+API+hook+UI); Storage sudah dipagari `server-only` dan dipakai upload logo QR |
+| `01-ARCHITECTURE-AND-FEATURE-FLOW.md` | Belum ada penjelasan pola Section (beranak-rute vs satu-rute-multi-fitur) vs halaman polos | Ditambahkan bagian 2 "Tiga pola halaman dashboard" (Pola A/B/C) |
 | Semua dokumen | Tidak ada snapshot Git atau pemisahan committed vs uncommitted | Dokumen ini menjadi catatan rekap terpisah |
 
 ## 4. Perbandingan langsung V3 → V4
@@ -66,8 +71,8 @@ Berikut ada di V3 sebagai route atau source, tetapi tidak muncul sebagai jalur o
 - Mobile Pelaksana: `/go`, `/me`, queue, history, guide, settings, bottom dock, status card, dan input manual.
 - Offline/PWA: service worker, manifest, cache attendance/history/student/profile, offline gatekeeper, dan sync queue.
 - Attendance dan menstrual: route API, service, mobile hook/UI, periode menstruasi, dan feedback operasional.
-- Globals bagian geographic, routine, dan prayer sync (QR generator sudah terpindah, bagian ini belum).
-- Dashboard domain lama: bridges, dispatch, gatekeeper, phases, planning, rekapitulasi, dan chart/home analytics.
+- Globals bagian prayer sync (geographic dan QR generator sudah terpindah).
+- Dashboard domain lama: bridges, dispatch, gatekeeper, rekapitulasi, dan chart/home analytics. (Phases dan Planning sudah terpindah sebagai Flow dan Routine.)
 - Upload/profile/connections: upload route, profile settings, Supabase Storage flow, OAuth callback/linking, dan connection management.
 - Supporting assets: icon PWA, manifest, banner/background, serta beberapa asset visual V3.
 
@@ -91,8 +96,9 @@ Catatan: model untuk area tersebut masih ada di `prisma/schema.prisma` V4 (`tbl_
 
 ### Tahap C — Globals dan domain operasional
 
-1. Verifikasi duplikasi `qr-engine.ts` di `src/engine/` dan `src/lib/`: pastikan keduanya memang punya tanggung jawab berbeda, atau satukan supaya tidak ambigu.
-2. Lanjutkan Globals bagian geographic/routine → prayer cache/sync → attendance record/view → menstruation/warning/recap. Setiap mutation perlu validasi server, capability spesifik, transaction bila perlu, dan audit event.
+1. ~~Verifikasi duplikasi `qr-engine.ts`.~~ Selesai — `src/engine/qr-engine.ts` (fungsi murni validasi/normalize/buildQrRendererOptions) dan `src/lib/qr-engine.ts` (class `QREngine` pembungkus `qr-code-styling`) memang punya tanggung jawab berbeda, bukan file nyasar.
+2. ~~Geographic dan Routine.~~ Selesai — lihat fondasi V4 di bagian 2.
+3. Lanjutkan ke prayer cache/sync → attendance record/view → menstruation/warning/recap. Setiap mutation perlu validasi server, capability spesifik, transaction bila perlu, dan audit event.
 
 ### Tahap D — Mobile Pelaksana dan offline
 

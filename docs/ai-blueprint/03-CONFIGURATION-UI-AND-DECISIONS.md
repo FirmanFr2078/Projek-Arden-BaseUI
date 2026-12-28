@@ -140,7 +140,7 @@ Hormati `prefers-reduced-motion` ketika menambahkan motion baru. Jangan memakai 
 ### TRANSISI
 
 - Banyak component template lama masih berada di `src/components/` (`app-sidebar.tsx`, `nav-main.tsx`, `nav-projects.tsx`, `team-switcher.tsx`, dan `nav-user.tsx`). Dashboard V.4 memakai versi di `src/components/dashboard/`.
-- `src/lib/storage.ts` adalah helper server-side tetapi belum dipakai flow upload/profile. Sebelum dipakai, pastikan ia diberi pagar `import "server-only"` agar service-role key tidak bisa salah diimpor client.
+- `src/lib/storage.ts` sudah dipagari `import "server-only"` dan **sudah dipakai** oleh flow upload logo QR (bucket `images`, folder `qr-code/`). Avatar Profile belum punya API/flow upload sendiri, meski helper dan validasinya sudah siap (folder `avatars/`).
 
 ### LEGACY
 
@@ -151,7 +151,7 @@ Hormati `prefers-reduced-motion` ketika menambahkan motion baru. Jangan memakai 
 
 - PWA/mobile implementation nyata.
 - OAuth flow dan connection card.
-- Supabase Storage upload route.
+- Supabase Storage upload route untuk Profile/avatar (upload logo QR sudah aktif).
 - Cron Vercel prayer sync.
 - Realtime/event subscription.
 - Theme preference yang benar-benar tersimpan.
