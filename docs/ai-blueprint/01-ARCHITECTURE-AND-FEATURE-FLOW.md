@@ -26,7 +26,76 @@ src/hooks/auth/use-login.ts       → state form login
 src/components/auth/login-form.tsx→ render form
 ```
 
-## 2. Alur feature target
+## 2. Tiga pola halaman dashboard
+
+Setiap halaman baru HARUS ditentukan dulu masuk pola yang mana sebelum menulis file apa pun. Salah pilih pola di awal berarti nanti harus dipindah ulang — lihat riwayat migrasi Planning/Phases di [04](./04-PROJECT-RECAP-AND-V3-MIGRATION.md) sebagai contoh nyata perubahan ini pernah terjadi.
+
+### Pola A — Section beranak-rute (contoh: Directory)
+
+Dipakai kalau anak-anaknya butuh URL sendiri DAN hak akses sendiri-sendiri — ada skenario boleh buka satu anak tapi tidak anak lain.
+
+- Routing: setiap anak punya `page.tsx` dan URL sendiri —
+  `/dashboard/directory/classes`, `/dashboard/directory/students`, `/dashboard/directory/users`.
+- Capability: **satu pasang per anak**, bukan satu capability untuk seluruh section —
+  `student.view`/`student.manage`, `user.view`/`user.manage`. Tidak ada `directory.view`.
+- `database/`, `engine/`, `types/`, `app/api/` tetap **flat per anak**, TIDAK ikut nested pakai nama section:
+  `database/student.service.ts`, `app/api/students/route.ts`, `app/api/users/route.ts`.
+- Yang ikut nested cuma lapisan UI (karena memang itu yang membuatnya jadi sub-menu di sidebar):
+  `components/dashboard/directory/students/`, `hooks/desktop/directory/students/`.
+
+### Pola B — Section satu-rute berisi beberapa fitur (contoh: Globals, Phases, Planning)
+
+Dipakai kalau anak-anaknya SELALU dibuka/dikelola bareng oleh orang yang sama — tidak ada skenario "boleh kelola fitur A tapi tidak fitur B" di dalam section yang sama.
+
+- Routing: **hanya satu** `page.tsx` untuk seluruh section —
+  `/dashboard/globals`, `/dashboard/phases`, `/dashboard/planning`.
+- Capability: **satu pasang untuk seluruh section**, dipakai bersama oleh semua fitur di dalamnya —
+  `globals.view`/`globals.manage` dipakai baik oleh Geographic maupun QR. Tidak ada `qr.view` atau `geographic.view` terpisah.
+- `page.tsx` merender satu atau lebih view component yang di-stack:
+
+  ```tsx
+  // src/app/(dekstop)/dashboard/globals/page.tsx
+  export default async function GlobalsPage() {
+    await requirePageCapability("globals.view")
+
+    return (
+      <div className="flex flex-1 flex-col gap-8 py-6">
+        <GeographicView />
+        <QRGeneratorView />
+      </div>
+    )
+  }
+  ```
+
+  Phases dan Planning saat ini baru punya satu fitur anak (Flow, Routine), tetapi strukturnya sudah disiapkan bercabang sejak awal — supaya kalau nanti ditambah fitur sejenis, tinggal tambah folder sejajar tanpa membongkar ulang section yang sudah ada.
+- `components/` dan `hooks/` nested **dua tingkat** — section lalu fitur:
+  `components/dashboard/globals/geographic/`, `components/dashboard/phases/flow/`, `components/dashboard/planning/routine/`
+  `hooks/desktop/globals/geographic/`, `hooks/desktop/phases/flow/`, `hooks/desktop/planning/routine/`
+- `database/`, `engine/`, `types/`, `app/api/` tetap **flat per fitur** (bukan per section), persis seperti Pola A:
+  `database/geographic.service.ts`, `database/qr.service.ts`, `database/flow.service.ts`, `database/routine.service.ts`
+  `app/api/geographic/route.ts`, `app/api/qr/route.ts`, `app/api/flow/route.ts`, `app/api/routine/route.ts`
+
+### Pola C — Halaman polos berdiri sendiri (contoh: Home, Akademik, Rekapitulasi)
+
+Dipakai kalau fiturnya cuma satu, berdiri sendiri, dan tidak dibayangkan akan punya "saudara" di bawah payung yang sama.
+
+- Routing: satu `page.tsx`, bukan bagian dari section manapun — `/dashboard` (Home), nanti `/dashboard/academic`, `/dashboard/rekapitulasi`.
+- Capability: satu pasang khusus fitur itu sendiri — misalnya `rekapitulasi.view`/`rekapitulasi.manage`.
+- Tidak ada nesting tambahan di layer mana pun — rata satu kata di semua tempat:
+  `components/dashboard/rekapitulasi/rekapitulasi-view.tsx`
+  `hooks/desktop/rekapitulasi/use-rekapitulasi.ts`
+  `database/rekapitulasi.service.ts`, `engine/rekapitulasi-engine.ts`, `types/rekapitulasi.ts`
+  `app/api/rekapitulasi/route.ts`
+
+### Cara memutuskan Pola A vs B vs C
+
+1. Apakah fiturnya berdiri sendiri, tidak akan punya anak? → **Pola C**.
+2. Kalau akan ada anak: apakah hak akses tiap anak perlu bisa beda-beda? → **Pola A** (anak jadi route + capability sendiri).
+3. Kalau tidak — semua anak selalu dibuka/dikelola orang yang sama → **Pola B** (satu route, satu capability section, anak cuma nested di layer UI).
+
+Berlaku di SEMUA pola: nama section hanya eksis di `app/` (folder route), `components/`, dan `hooks/`. Layer `database/`, `engine/`, `types/`, dan `app/api/` selalu flat per nama fitur, tidak pernah memakai nama section sebagai folder pembungkus.
+
+## 3. Alur feature target
 
 Gunakan urutan berikut sebagai pola utama. Beberapa domain lama belum memilikinya secara lengkap; jangan menyatakan feature selesai sebelum jalur yang diperlukan benar-benar ada.
 
@@ -45,7 +114,7 @@ UI component
 
 Urutan dapat sedikit berbeda untuk server-rendered read page: page/layout boleh memanggil `requireUser()` dan database service di server. Tetapi component client tetap tidak boleh mengimpor Prisma atau auth engine Node.
 
-## 3. Contoh aktual: login lokal
+## 4. Contoh aktual: login lokal
 
 ### UI dan hook
 
@@ -84,9 +153,9 @@ const isPasswordValid = user
 
 Sesudah password dan `is_active` valid, service memakai transaction untuk memperbarui `last_login`, `last_seen_at`, dan menulis audit login. Ini contoh yang harus diikuti jika satu aksi bisnis membutuhkan perubahan data dan audit yang harus konsisten.
 
-## 4. Cara membuat database service baru
+## 5. Cara membuat database service baru
 
-Buat satu service per domain, misalnya kelak `src/database/geographic.service.ts`, bukan query Prisma langsung dari API/component.
+Buat satu service per domain (per fitur — lihat bagian 2 untuk kapan ini punya pembungkus section di UI dan kapan tidak), bukan query Prisma langsung dari API/component.
 
 Tanggung jawab service:
 
@@ -124,12 +193,13 @@ return prisma.$transaction(async (database) => {
 
 Jangan menggunakan transaction untuk heartbeat atau operasi sangat sering bila audit tidak diperlukan. `AuthService.recordHeartbeat()` sengaja hanya melakukan update presence.
 
-## 5. Cara membuat API baru
+## 6. Cara membuat API baru
 
-Lokasi mengikuti App Router, misalnya:
+Lokasi SELALU flat per nama fitur, mengikuti App Router — **termasuk untuk fitur yang UI-nya nested di bawah section Pola B**, misalnya:
 
 ```text
-src/app/api/globals/geographic/route.ts
+src/app/api/geographic/route.ts     (bukan src/app/api/globals/geographic/route.ts)
+src/app/api/routine/route.ts        (bukan src/app/api/planning/routine/route.ts)
 ```
 
 Urutan Route Handler:
@@ -153,20 +223,29 @@ return NextResponse.json(
 
 ### Otorisasi bukan hanya proxy
 
-`proxy.ts` hanya redirect awal di Edge. API baru tetap harus memanggil server authorization:
+`proxy.ts` hanya redirect awal di Edge. API baru tetap harus memanggil server authorization. Untuk fitur di dalam section Pola B, capability yang dipakai adalah milik SECTION-nya, bukan nama fiturnya:
 
 ```ts
+// di dalam src/app/api/geographic/route.ts
 const user = await requireCapability("globals.manage")
 ```
 
 Jangan membaca role dari body request, localStorage, atau UI preview untuk mengambil keputusan keamanan.
 
-## 6. Cara membuat hook baru
+## 7. Cara membuat hook baru
 
-Hook wajib berawalan `use-` dan berada di domain yang sesuai, misalnya:
+Hook wajib berawalan `use-`. Lokasinya mengikuti pola halaman di bagian 2:
 
 ```text
-src/hooks/globals/use-geographic.ts
+Pola C (flat):
+src/hooks/desktop/rekapitulasi/use-rekapitulasi.ts
+
+Pola B (section + fitur):
+src/hooks/desktop/globals/geographic/use-geographic-settings.ts
+src/hooks/desktop/planning/routine/use-routine-schedule.ts
+
+Pola A (section + anak, satu anak satu hook domain):
+src/hooks/desktop/directory/students/use-students-page.ts
 ```
 
 Hook bertanggung jawab atas:
@@ -179,12 +258,12 @@ Hook bertanggung jawab atas:
 Referensi yang aktif:
 
 - `src/hooks/auth/use-login.ts`: form submit dan redirect UX.
-- `src/hooks/auth/use-logout.ts`: mutation tanpa menyentuh cookie browser.
-- `src/hooks/auth/use-session.ts`: request awal memakai `AbortController` dan menghindari synchronous state update di `useEffect`.
+- `src/hooks/desktop/globals/geographic/use-geographic-settings.ts`: initial state terisi default (bukan kosong) supaya UI tidak pernah blank di render pertama, plus `cancelDraft()` untuk batal balik ke draft tersimpan.
+- `src/hooks/desktop/planning/routine/use-routine-schedule.ts`: pola yang sama persis, untuk fitur Pola B lain.
 
 Hook tidak boleh menjadi sumber authorization final. UI/hook boleh menyembunyikan tombol berdasarkan capability untuk UX, tetapi API/server tetap penentu akses.
 
-## 7. Cara membuat component UI
+## 8. Cara membuat component UI
 
 Component presentasional menerima data dan callback; ia tidak memanggil Prisma maupun menyimpan aturan bisnis yang sulit diuji.
 
@@ -205,11 +284,12 @@ useDashboardNavigation
 
 Untuk dashboard, jangan letakkan data fetch kompleks di `page.tsx` hanya karena tampilan mudah dibuat di sana. Buat component domain dan hook domain ketika data nyata mulai dihubungkan.
 
-## 8. Checklist feature sebelum dianggap selesai
+## 9. Checklist feature sebelum dianggap selesai
 
 ### Read feature
 
 - [ ] Route/page ada dan tidak hanya menu config.
+- [ ] Pola halaman (A/B/C, lihat bagian 2) sudah ditentukan dan diikuti konsisten di semua lapisan.
 - [ ] Server/API memeriksa user/capability sesuai kebutuhan.
 - [ ] Database service terpisah dari UI.
 - [ ] Empty/loading/error state tersedia.
@@ -225,15 +305,17 @@ Untuk dashboard, jangan letakkan data fetch kompleks di `page.tsx` hanya karena 
 - [ ] Respons API tidak mengandung secret atau raw error.
 - [ ] `pnpm lint`, `pnpm exec tsc --noEmit`, dan `pnpm exec prisma validate` lulus.
 
-## 9. Status domain saat blueprint dibuat
+## 10. Status domain saat ini
 
-| Domain | Engine | Database service | API | Hook/UI nyata |
-|---|---:|---:|---:|---:|
-| Auth lokal | Ada | Ada | Ada | Ada |
-| Activity audit | Ada | Ada | Belum ada API/list UI | Dipakai auth saja |
-| Directory | Ada | Ada | Ada | Kelas, siswi, dan users aktif (users sudah committed) |
-| Globals — QR generator | Ada | Ada | Ada (`/api/qr`, `/api/qr/logo`) | Aktif — halaman `dashboard/globals` |
-| Globals — geographic/routine/prayer | Schema siap | Belum | Belum | Belum |
-| Profile/Connections | Schema siap | Belum | Belum | Belum |
-| Attendance | Schema siap | Belum | Belum | Belum |
-| Akademik | Schema siap | Belum | Belum | Belum |
+| Domain | Pola | Engine | Database service | API | Hook/UI nyata |
+|---|---|---:|---:|---:|---:|
+| Auth lokal | — | Ada | Ada | Ada | Ada |
+| Activity audit | — | Ada | Ada | Belum ada API/list UI | Dipakai fitur lain saja |
+| Directory — classes/students/users | A | Ada | Ada | Ada | Aktif penuh |
+| Globals — Geographic | B | Ada | Ada | Ada (`/api/geographic`) | Aktif |
+| Globals — QR generator | B | Ada | Ada | Ada (`/api/qr`, `/api/qr/logo`) | Aktif |
+| Phases — Flow | B | Ada | Ada | Ada (`/api/flow`) | Aktif |
+| Planning — Routine | B | Ada | Ada | Ada (`/api/routine`) | Aktif |
+| Profile/Connections | C (rencana) | Schema siap | Belum | Belum | Belum |
+| Attendance | C (rencana) | Schema siap | Belum | Belum | Belum |
+| Akademik | C (rencana) | Schema siap | Belum | Belum | Belum |
