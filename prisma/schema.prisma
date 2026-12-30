@@ -263,11 +263,6 @@ model tbl_geographic {
   // (mis. "20" = Kemenag RI). Lihat dokumentasi Aladhan untuk daftar kode.
   method String @default("20") @db.VarChar(10)
 
-  // Nyala/mati sinkronisasi ke API eksternal. Ini DEPENDENCY: dibaca oleh
-  // Bridges Prayer Integration, bukan toggle milik Prayer Integration
-  // sendiri (lihat tbl_integration_settings.is_sync_active).
-  is_api_active Boolean @default(true)
-
   updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 }
 
