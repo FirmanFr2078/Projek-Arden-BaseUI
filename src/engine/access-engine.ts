@@ -72,6 +72,9 @@ const ROLE_CAPABILITIES: Record<
 
     "globals.view",
     "globals.manage",
+
+    "bridges.view",
+    "bridges.manage",
   ],
 
   Pemantau: [
@@ -91,6 +94,8 @@ const ROLE_CAPABILITIES: Record<
     "activity.view",
 
     "globals.view",
+
+    "bridges.view",
   ],
 
   Pelaksana: [
@@ -199,6 +204,13 @@ const ROUTE_POLICIES: readonly {
     pathPrefix: "/dashboard/phases",
     policy: {
       capability: "phases.view",
+      surface: "desktop",
+    },
+  },
+  {
+    pathPrefix: "/dashboard/bridges",
+    policy: {
+      capability: "bridges.view",
       surface: "desktop",
     },
   },

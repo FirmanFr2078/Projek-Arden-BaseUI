@@ -57,6 +57,9 @@ export const APP_CAPABILITIES = [
 
   "globals.view",
   "globals.manage",
+
+  "bridges.view",
+  "bridges.manage",
 ] as const
 
 export type AppCapability =

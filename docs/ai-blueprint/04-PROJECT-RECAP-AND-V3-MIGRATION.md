@@ -103,20 +103,20 @@ Catatan: model untuk area tersebut masih ada di `prisma/schema.prisma` V4 (`tbl_
 
 ### Tahap C.1 — Bridges (section baru, Pola B)
 
-Prayer sync BUKAN bagian Globals — ia punya section Pola B sendiri bernama Bridges, khusus integrasi ke sistem/API di luar aplikasi (lihat definisi cakupan section di [01](./01-ARCHITECTURE-AND-FEATURE-FLOW.md#2-tiga-pola-halaman-dashboard)). Fitur pertamanya: **Prayer Integration** (slug konsisten `prayer-integration` di semua layer), padanan `sync.service.ts`/`copy-fallback` di V3 (`src/app/api/prayers/sync`, `src/app/api/prayers/copy-fallback`). Dependency baca-saja ke `geographic.service` V4 — toggle on/off Prayer Integration TIDAK numpang ke kolom `is_api_active` milik Geographic seperti di V3, tapi pakai field miliknya sendiri di tabel Bridges.
+Prayer sync BUKAN bagian Globals — ia punya section Pola B sendiri bernama Bridges, khusus integrasi ke sistem/API di luar aplikasi (lihat definisi cakupan section di [01](./01-ARCHITECTURE-AND-FEATURE-FLOW.md#2-tiga-pola-halaman-dashboard)). Fitur pertamanya tampil sebagai **"Prayer Integration"**, tapi slug file/fitur di semua layer cukup **`integration`** (bukan `prayer-integration` — nama section "Bridges" sudah cukup kasih konteks, dan nama pendek ini juga lebih netral kalau nanti Bridges nampung integrasi lain di luar Aladhan). Padanan `sync.service.ts`/`copy-fallback` di V3 (`src/app/api/prayers/sync`, `src/app/api/prayers/copy-fallback`). Dependency baca-saja ke `geographic.service` V4 — toggle on/off Prayer Integration TIDAK numpang ke kolom `is_api_active` milik Geographic seperti di V3, tapi pakai field miliknya sendiri di tabel Bridges.
 
 Rancangan path (ikut Pola B):
 
 | Jenis | Path |
 |---|---|
-| Halaman | **tidak ada file baru di level route lain** — route `/dashboard/bridges` baru, satu `page.tsx` merender `<PrayerIntegrationView />` |
+| Halaman | **tidak ada file baru di level route lain** — route `/dashboard/bridges` baru, satu `page.tsx` merender `<IntegrationView />` |
 | Capability baru | `bridges.view` / `bridges.manage` (di `types/access.ts` + `access-engine.ts`, pola sama seperti saat bikin `phases.*`) |
-| Komponen | `src/components/dashboard/bridges/prayer-integration/prayer-integration-view.tsx` |
-| Hook | `src/hooks/desktop/bridges/prayer-integration/use-prayer-integration.ts` |
-| Database | `src/database/prayer-integration.service.ts` |
-| Engine | `src/engine/prayer-integration-engine.ts` |
-| Types | `src/types/prayer-integration.ts` |
-| API | `src/app/api/prayer-integration/route.ts` (cache harian) + `src/app/api/prayer-integration/fallback/route.ts` (copy fallback) |
+| Komponen | `src/components/dashboard/bridges/integration/integration-view.tsx` |
+| Hook | `src/hooks/desktop/bridges/integration/use-integration.ts` |
+| Database | `src/database/integration.service.ts` |
+| Engine | `src/engine/integration-engine.ts` |
+| Types | `src/types/integration.ts` |
+| API | `src/app/api/integration/route.ts` (cache harian) + `src/app/api/integration/fallback/route.ts` (copy fallback) |
 
 Belum dikerjakan sama sekali — baru keputusan nama, section, dan path. Catatan: fitur "routine" V3 di `src/app/api/prayers/routine/route.ts` BUKAN bagian Prayer Integration (tidak dipakai oleh `use-aladhan.ts` V3) — kemungkinan fitur terpisah, belum ada keputusan masuk section mana.
 

@@ -6,154 +6,68 @@ datasource db {
   provider = "postgresql"
 }
 
-model tbl_chart_data {
-  id_data            BigInt  @id @default(autoincrement())
-  month              Int?
-  year               Int?
-  id_class           BigInt?
-  total_present      Int?    @default(0)
-  total_menstruation Int?    @default(0)
-  total_warnings     Int?    @default(0)
+// ============================================================
+// FITUR SUDAH ADA / SEDANG DIKERJAKAN
+// ============================================================
 
-  tbl_classes tbl_classes? @relation(fields: [id_class], references: [id_class], onDelete: NoAction, onUpdate: NoAction)
-}
+model tbl_users {
+  // Identitas internal utama untuk seluruh relasi ARDEN.
+  id_user BigInt @id @default(autoincrement())
 
-model tbl_notifications {
-  id_notification BigInt    @id @default(autoincrement())
-  id_student      BigInt?
-  message         String?
-  read_status     String?   @db.VarChar(10)
-  sent_at         DateTime? @default(now()) @db.Timestamptz(6)
+  // Nama yang tampil di dashboard, activity log, dan profil.
+  name String @db.VarChar(100)
 
-  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
-}
+  // ID login lokal ARDEN. Dibuat oleh Admin dari Directory.
+  // Bukan email provider dan tidak boleh duplikat.
+  username String @unique @db.VarChar(50)
 
-model tbl_warnings {
-  id_warning   BigInt    @id @default(autoincrement())
-  id_student   BigInt?
-  warning_date DateTime? @db.Date
-  warning_type String?   @db.VarChar(50)
-  read_status  String?   @db.VarChar(10)
-  admin_action String?
+  // Password lokal yang SUDAH di-hash oleh bcrypt.
+  // Tetap ada sebagai metode login awal/fallback.
+  password String @db.VarChar(255)
 
-  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
-}
+  // Role resmi user: Admin, Pemantau, atau Pelaksana.
+  // Jangan nullable agar tidak ada akun tanpa aturan akses.
+  role String @default("Pelaksana") @db.VarChar(20)
 
-model tbl_menstruation_periods {
-  id_period         BigInt    @id @default(autoincrement())
-  id_student        BigInt?
-  start_date        DateTime? @db.Date
-  end_date          DateTime? @db.Date
-  duration          Int?
-  completion_status String?   @db.VarChar(10)
-  remarks           String?   @db.VarChar(50)
+  // False berarti akun diblokir/dinonaktifkan oleh Admin.
+  // Akun nonaktif tidak boleh login, meskipun password/provider valid.
+  is_active Boolean @default(true)
 
-  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
-}
+  // Foto profil internal ARDEN.
+  // Berbeda dari avatar provider pada tbl_connections.
+  photo_url String?
 
-model tbl_monthly_recaps {
-  id_recap           BigInt  @id @default(autoincrement())
-  id_student         BigInt?
-  month              Int?
-  year               Int?
-  total_prayers      Int?    @default(0)
-  total_menstruation Int?    @default(0)
-  total_present      Int?    @default(0)
-  total_excused      Int?    @default(0)
-  total_absent       Int?    @default(0)
-  total_warnings     Int?    @default(0)
+  // Versi seluruh session user.
+  //
+  // Nilai ini dimasukkan ke JWT saat login. Jika nilainya dinaikkan,
+  // semua JWT lama user langsung tidak valid pada pengecekan server.
+  //
+  // Digunakan saat logout, password reset, role berubah,
+  // akun dinonaktifkan, atau Admin memilih revoke akses.
+  session_version Int @default(1)
 
-  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
-}
+  // Waktu login berhasil terakhir, baik local login maupun OAuth.
+  last_login DateTime? @db.Timestamptz(6)
 
-// sudah update
+  // Waktu heartbeat terakhir dari browser/device aktif.
+  // Presence UI dihitung dari nilai ini, bukan dari boolean is_online.
+  last_seen_at DateTime? @db.Timestamptz(6)
 
-model tbl_attendance {
-  id_attendance BigInt    @id @default(autoincrement())
-  id_student    BigInt?
-  id_user       BigInt? // operator/pelaksana absensi
-  date          DateTime  @db.Date
-  time          String?   @db.VarChar(10)
-  status        String?   @db.VarChar(20)
-  remarks       String?
-  created_at    DateTime? @default(now()) @db.Timestamptz(6)
-  method        String?   @db.VarChar(10)
+  // Waktu akun internal dibuat melalui seed atau Directory.
+  created_at DateTime @default(now()) @db.Timestamptz(6)
 
-  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
-  tbl_users    tbl_users?    @relation(fields: [id_user], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
-}
+  // Otomatis berubah saat profil, role, atau status akun diperbarui.
+  updated_at DateTime @updatedAt @db.Timestamptz(6)
 
-model tbl_flow_settings {
-  id_setting BigInt @id @default(autoincrement())
+  // Provider login yang sudah ditautkan oleh user dari Profile.
+  tbl_connections tbl_connections[]
 
-  // Ambang durasi haid dalam hari. Nilai bisa diisi manual (saat
-  // reference_source = "custom") atau otomatis terisi dari preset
-  // saat admin memilih salah satu referensi di bawah.
-  min_duration      Int? @default(5)
-  standard_duration Int? @default(7)
-  max_duration      Int? @default(10)
+  // Audit log dengan user ini sebagai actor/pelaku perubahan.
+  tbl_activity_logs tbl_activity_logs[]
 
-  // Plafon INPUT tetap 30 hari (divalidasi di hook, bukan di sini)
-  // supaya referensi "custom" tetap bisa diisi sampai 30. Default baris
-  // baru memakai 15 (batas maksimal mazhab Syafi'i), bukan plafon itu
-  // sendiri.
-  over_limit Int? @default(15)
-
-  // Referensi yang sedang dipakai: syafii | hanafi | maliki | medis | custom.
-  // "custom" berarti 4 angka di atas murni input manual admin, bukan dari preset.
-  reference_source String @default("syafii") @db.VarChar(20)
-}
-
-model tbl_prayers {
-  id_cache   BigInt    @id @default(autoincrement())
-  date       DateTime  @unique @db.Date
-  fajr       String    @db.VarChar(5)
-  dhuhr      String    @db.VarChar(5)
-  asr        String    @db.VarChar(5)
-  maghrib    String    @db.VarChar(5)
-  isha       String    @db.VarChar(5)
-  updated_at DateTime? @default(now()) @db.Timestamptz(6)
-}
-
-model tbl_geographic {
-  id_setting    Int      @id @default(1)
-  country       String   @default("Indonesia") @db.VarChar(50)
-  city          String   @default("Kota Blitar / Jawa Timur") @db.VarChar(100)
-  timezone      String   @default("Asia/Jakarta") @db.VarChar(50)
-  method        String   @default("20") @db.VarChar(10)
-  is_api_active Boolean  @default(true)
-  updated_at    DateTime @default(now()) @updatedAt @db.Timestamptz(6)
-}
-
-model tbl_qr_generator {
-  id_setting          Int     @id @default(1)
-  qr_shape            String  @default("square")
-  qr_color            String  @default("#000000")
-  bg_color            String  @default("#ffffff")
-  is_bg_transparent   Boolean @default(true)
-  qr_pattern          String  @default("square")
-  error_level         String  @default("Q")
-  corner_square       String  @default("square")
-  corner_square_color String  @default("#000000")
-  corner_dot          String  @default("square")
-  corner_dot_color    String  @default("#000000")
-  main_dot_color      String  @default("#000000")
-  is_custom_color     Boolean @default(false)
-  qr_icon             String? @db.Text
-  image_size          Float   @default(0.4)
-  icon_margin         Int     @default(5)
-  hide_dots_bg        Boolean @default(true)
-}
-
-model tbl_routine {
-  day_name      String   @id @db.VarChar(15)
-  is_active     Boolean  @default(true)
-  track_fajr    Boolean  @default(false)
-  track_dhuhr   Boolean  @default(true)
-  track_asr     Boolean  @default(true)
-  track_maghrib Boolean  @default(false)
-  track_isha    Boolean  @default(false)
-  updated_at    DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  // Hanya pertahankan bila tbl_attendance memang memiliki id_user
+  // sebagai operator/pelaksana yang melakukan absensi.
+  tbl_attendance tbl_attendance[]
 }
 
 model tbl_classes {
@@ -229,65 +143,233 @@ model tbl_students {
   @@index([id_class])
 }
 
-model tbl_users {
-  // Identitas internal utama untuk seluruh relasi ARDEN.
-  id_user BigInt @id @default(autoincrement())
+model tbl_activity_logs {
+  // ID unik setiap event/audit log.
+  id_log BigInt @id @default(autoincrement())
 
-  // Nama yang tampil di dashboard, activity log, dan profil.
-  name String @db.VarChar(100)
+  // USER untuk aksi manusia; SYSTEM untuk cron, engine, atau otomatisasi.
+  actor_type String @default("USER") @db.VarChar(20)
 
-  // ID login lokal ARDEN. Dibuat oleh Admin dari Directory.
-  // Bukan email provider dan tidak boleh duplikat.
-  username String @unique @db.VarChar(50)
+  // Pelaku aksi bila actor_type = USER.
+  // Null bila event berasal dari sistem atau akun actor sudah dihapus.
+  id_user BigInt?
 
-  // Password lokal yang SUDAH di-hash oleh bcrypt.
-  // Tetap ada sebagai metode login awal/fallback.
-  password String @db.VarChar(255)
+  // Snapshot nama dan role actor saat event terjadi.
+  // Tetap terbaca walau user kemudian berganti nama atau role.
+  actor_name String? @db.VarChar(100)
+  actor_role String? @db.VarChar(20)
 
-  // Role resmi user: Admin, Pemantau, atau Pelaksana.
-  // Jangan nullable agar tidak ada akun tanpa aturan akses.
-  role String @default("Pelaksana") @db.VarChar(20)
+  // Kelompok besar: AUTH, DIRECTORY, GLOBALS, ATTENDANCE, SYSTEM.
+  category String @db.VarChar(50)
 
-  // False berarti akun diblokir/dinonaktifkan oleh Admin.
-  // Akun nonaktif tidak boleh login, meskipun password/provider valid.
+  // Lokasi/fokus fitur: globals.geographic, globals.qr-engine, dst.
+  scope String @db.VarChar(100)
+
+  // Nama aksi stabil untuk engine dan filter:
+  // geographic.updated, connection.linked, prayer.sync.completed.
+  action String @db.VarChar(100)
+
+  // Hasil eksekusi: SUCCESS, FAILED, atau SKIPPED.
+  outcome String? @db.VarChar(20)
+
+  // Data yang terdampak oleh aksi.
+  target_type String? @db.VarChar(50)
+  target_id   String? @db.VarChar(100)
+
+  // Kalimat pendek siap tampil pada card atau activity feed.
+  summary String @db.VarChar(255)
+
+  // Detail audit: before/after, revision, error, duration_ms, dll.
+  details Json?
+
+  // Waktu server saat event dicatat.
+  // UI mengubahnya menjadi WIB dan format "1 menit lalu".
+  timestamp DateTime @default(now()) @db.Timestamptz(6)
+
+  // Log tidak ikut hilang bila akun actor dihapus.
+  tbl_users tbl_users? @relation(fields: [id_user], references: [id_user], onDelete: SetNull, onUpdate: NoAction)
+
+  // Untuk feed per kategori/card.
+  @@index([category, scope, timestamp])
+  // Untuk halaman riwayat aktivitas seorang user.
+  @@index([id_user, timestamp])
+  // Untuk riwayat sebuah data/card tertentu.
+  @@index([target_type, target_id, timestamp])
+}
+
+// sudah update
+// Setting tunggal (id_setting selalu 1) untuk Globals QR generator —
+// styling QR code yang dipakai ulang di semua tempat QR ditampilkan.
+model tbl_qr_generator {
+  id_setting Int @id @default(1)
+
+  // Bentuk keseluruhan QR: "square" | "circle".
+  qr_shape String @default("square")
+
+  // Warna titik utama QR dan warna background.
+  qr_color String @default("#000000")
+  bg_color String @default("#ffffff")
+
+  // Background transparan (abaikan bg_color bila true).
+  is_bg_transparent Boolean @default(true)
+
+  // Pola titik: "square" | "dots" | "rounded" | "extra-rounded" |
+  // "classy" | "classy-rounded".
+  qr_pattern String @default("square")
+
+  // Error correction level QR: "L" | "M" | "Q" | "H".
+  error_level String @default("Q")
+
+  // Styling "mata" sudut QR (corner square) dan titik tengahnya
+  // (corner dot), beserta warna masing-masing.
+  corner_square       String @default("square")
+  corner_square_color String @default("#000000")
+  corner_dot          String @default("square")
+  corner_dot_color    String @default("#000000")
+
+  main_dot_color String @default("#000000")
+
+  // Pakai warna custom per-bagian di atas (true), atau ikut qr_color
+  // secara global (false).
+  is_custom_color Boolean @default(false)
+
+  // URL logo yang ditempel di tengah QR (bucket images, folder qr-code).
+  // Null berarti tidak ada logo.
+  qr_icon String? @db.Text
+
+  // Skala logo relatif ukuran QR (0.1–0.7).
+  image_size Float @default(0.4)
+
+  // Jarak logo ke titik QR di sekelilingnya, dalam px (0–30).
+  icon_margin Int @default(5)
+
+  // Bersihkan titik QR yang tertutup logo, supaya logo tidak
+  // tumpang tindih dengan titik QR di belakangnya.
+  hide_dots_bg Boolean @default(true)
+}
+
+// sudah update
+// Setting tunggal (id_setting selalu 1) — acuan kota/metode
+// perhitungan sholat untuk Globals Geographic. Dibaca sebagai
+// dependency oleh Bridges Prayer Integration (bukan dimiliki olehnya).
+model tbl_geographic {
+  id_setting Int @id @default(1)
+
+  country  String @default("Indonesia") @db.VarChar(50)
+  city     String @default("Kota Blitar / Jawa Timur") @db.VarChar(100)
+  timezone String @default("Asia/Jakarta") @db.VarChar(50)
+
+  // Kode metode perhitungan waktu sholat milik Aladhan API
+  // (mis. "20" = Kemenag RI). Lihat dokumentasi Aladhan untuk daftar kode.
+  method String @default("20") @db.VarChar(10)
+
+  // Nyala/mati sinkronisasi ke API eksternal. Ini DEPENDENCY: dibaca oleh
+  // Bridges Prayer Integration, bukan toggle milik Prayer Integration
+  // sendiri (lihat tbl_integration_settings.is_sync_active).
+  is_api_active Boolean @default(true)
+
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+}
+
+model tbl_flow_settings {
+  id_setting BigInt @id @default(autoincrement())
+
+  // Ambang durasi haid dalam hari. Nilai bisa diisi manual (saat
+  // reference_source = "custom") atau otomatis terisi dari preset
+  // saat admin memilih salah satu referensi di bawah.
+  min_duration      Int? @default(5)
+  standard_duration Int? @default(7)
+  max_duration      Int? @default(10)
+
+  // Plafon INPUT tetap 30 hari (divalidasi di hook, bukan di sini)
+  // supaya referensi "custom" tetap bisa diisi sampai 30. Default baris
+  // baru memakai 15 (batas maksimal mazhab Syafi'i), bukan plafon itu
+  // sendiri.
+  over_limit Int? @default(15)
+
+  // Referensi yang sedang dipakai: syafii | hanafi | maliki | medis | custom.
+  // "custom" berarti 4 angka di atas murni input manual admin, bukan dari preset.
+  reference_source String @default("syafii") @db.VarChar(20)
+}
+
+// sudah update
+// Jadwal mingguan Planning Routine — hari aktif sekolah dan waktu
+// sholat mana yang wajib ditrack kehadirannya pada hari itu.
+// day_name sebagai primary key: satu baris per hari dalam seminggu
+// (Monday..Sunday), bukan per tanggal.
+model tbl_routine {
+  day_name String @id @db.VarChar(15)
+
+  // Hari sekolah aktif (true) atau libur (false). Saat false, tidak
+  // ada sholat yang ditrack hari itu apa pun nilai track_*.
   is_active Boolean @default(true)
 
-  // Foto profil internal ARDEN.
-  // Berbeda dari avatar provider pada tbl_connections.
-  photo_url String?
+  // Waktu sholat mana yang wajib ditrack pada hari ini.
+  track_fajr    Boolean @default(false)
+  track_dhuhr   Boolean @default(true)
+  track_asr     Boolean @default(true)
+  track_maghrib Boolean @default(false)
+  track_isha    Boolean @default(false)
 
-  // Versi seluruh session user.
-  //
-  // Nilai ini dimasukkan ke JWT saat login. Jika nilainya dinaikkan,
-  // semua JWT lama user langsung tidak valid pada pengecekan server.
-  //
-  // Digunakan saat logout, password reset, role berubah,
-  // akun dinonaktifkan, atau Admin memilih revoke akses.
-  session_version Int @default(1)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+}
 
-  // Waktu login berhasil terakhir, baik local login maupun OAuth.
-  last_login DateTime? @db.Timestamptz(6)
+// sudah update
+// Asal data satu baris cache jadwal sholat harian — untuk Bridges
+// Prayer Integration (sedang dikerjakan).
+enum IntegrationSource {
+  // Didapat otomatis dari sinkronisasi ke API eksternal (Aladhan).
+  AUTO
+  // Hasil pemulihan manual (copy dari cache hari sebelumnya) saat
+  // API eksternal tidak tersedia.
+  MANUAL_CORRECTION
+}
 
-  // Waktu heartbeat terakhir dari browser/device aktif.
-  // Presence UI dihitung dari nilai ini, bukan dari boolean is_online.
-  last_seen_at DateTime? @db.Timestamptz(6)
+// sudah update
+// Cache harian jadwal sholat (Bridges Prayer Integration, sedang
+// dikerjakan) — sumber data untuk mobile/Pelaksana, supaya tidak
+// bergantung langsung ke API eksternal setiap request.
+model tbl_integration_cache {
+  id_cache BigInt   @id @default(autoincrement())
+  date     DateTime @db.Date
 
-  // Waktu akun internal dibuat melalui seed atau Directory.
+  fajr    String @db.VarChar(5)
+  dhuhr   String @db.VarChar(5)
+  asr     String @db.VarChar(5)
+  maghrib String @db.VarChar(5)
+  isha    String @db.VarChar(5)
+
+  source IntegrationSource
+
   created_at DateTime @default(now()) @db.Timestamptz(6)
 
-  // Otomatis berubah saat profil, role, atau status akun diperbarui.
-  updated_at DateTime @updatedAt @db.Timestamptz(6)
-
-  // Provider login yang sudah ditautkan oleh user dari Profile.
-  tbl_connections tbl_connections[]
-
-  // Audit log dengan user ini sebagai actor/pelaku perubahan.
-  tbl_activity_logs tbl_activity_logs[]
-
-  // Hanya pertahankan bila tbl_attendance memang memiliki id_user
-  // sebagai operator/pelaksana yang melakukan absensi.
-  tbl_attendance tbl_attendance[]
+  // Mempercepat pencarian cache per tanggal, dan menentukan entri
+  // terbaru kalau ada lebih dari satu baris pada tanggal yang sama.
+  @@index([date, created_at])
 }
+
+// sudah update
+// Setting tunggal (id_setting selalu 1) khusus Bridges Prayer
+// Integration (sedang dikerjakan) — TERPISAH dari
+// tbl_geographic.is_api_active, supaya nyala/mati integrasi sholat
+// tidak numpang ke setting Geographic.
+model tbl_integration_settings {
+  id_setting Int @id @default(1)
+
+  // Nyala/mati sinkronisasi Prayer Integration. Milik fitur ini
+  // sendiri — bukan dibaca dari tbl_geographic.is_api_active.
+  is_sync_active Boolean @default(true)
+
+  // URL API utama penyedia jadwal sholat.
+  primary_url String @default("https://api.aladhan.com") @db.VarChar(255)
+
+  // URL API cadangan bila primary_url gagal/down. Opsional.
+  backup_url String? @db.VarChar(255)
+}
+
+// ============================================================
+// TABEL SAJA, FITUR BELUM DIBUAT
+// ============================================================
 
 model tbl_connections {
   // ID unik koneksi provider.
@@ -333,56 +415,115 @@ model tbl_connections {
   @@index([id_user])
 }
 
-model tbl_activity_logs {
-  // ID unik setiap event/audit log.
-  id_log BigInt @id @default(autoincrement())
+model tbl_attendance {
+  id_attendance BigInt  @id @default(autoincrement())
+  id_student    BigInt?
 
-  // USER untuk aksi manusia; SYSTEM untuk cron, engine, atau otomatisasi.
-  actor_type String @default("USER") @db.VarChar(20)
-
-  // Pelaku aksi bila actor_type = USER.
-  // Null bila event berasal dari sistem atau akun actor sudah dihapus.
+  // Operator/Pelaksana yang merekam kehadiran ini (bukan siswi itu sendiri).
   id_user BigInt?
 
-  // Snapshot nama dan role actor saat event terjadi.
-  // Tetap terbaca walau user kemudian berganti nama atau role.
-  actor_name String? @db.VarChar(100)
-  actor_role String? @db.VarChar(20)
+  date DateTime @db.Date
 
-  // Kelompok besar: AUTH, DIRECTORY, GLOBALS, ATTENDANCE, SYSTEM.
-  category String @db.VarChar(50)
+  // Jam absen tercatat, format bebas (mis. "07:15").
+  time String? @db.VarChar(10)
 
-  // Lokasi/fokus fitur: globals.geographic, globals.qr-engine, dst.
-  scope String @db.VarChar(100)
+  // Status kehadiran: "present" | "excused" | "absent".
+  status  String? @db.VarChar(20)
+  remarks String?
 
-  // Nama aksi stabil untuk engine dan filter:
-  // geographic.updated, connection.linked, prayer.sync.completed.
-  action String @db.VarChar(100)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
 
-  // Hasil eksekusi: SUCCESS, FAILED, atau SKIPPED.
-  outcome String? @db.VarChar(20)
+  // Cara perekaman: "qr" | "manual".
+  method String? @db.VarChar(10)
 
-  // Data yang terdampak oleh aksi.
-  target_type String? @db.VarChar(50)
-  target_id   String? @db.VarChar(100)
+  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
+  tbl_users    tbl_users?    @relation(fields: [id_user], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
+}
 
-  // Kalimat pendek siap tampil pada card atau activity feed.
-  summary String @db.VarChar(255)
+// Riwayat satu periode haid siswi. end_date null berarti periode
+// masih berjalan (belum dikonfirmasi selesai).
+model tbl_menstruation_periods {
+  id_period  BigInt    @id @default(autoincrement())
+  id_student BigInt?
+  start_date DateTime? @db.Date
+  end_date   DateTime? @db.Date
 
-  // Detail audit: before/after, revision, error, duration_ms, dll.
-  details Json?
+  // Durasi dalam hari, dihitung setelah end_date terisi.
+  duration Int?
 
-  // Waktu server saat event dicatat.
-  // UI mengubahnya menjadi WIB dan format “1 menit lalu”.
-  timestamp DateTime @default(now()) @db.Timestamptz(6)
+  // Status kelengkapan periode: "ongoing" | "completed".
+  completion_status String? @db.VarChar(10)
 
-  // Log tidak ikut hilang bila akun actor dihapus.
-  tbl_users tbl_users? @relation(fields: [id_user], references: [id_user], onDelete: SetNull, onUpdate: NoAction)
+  // Catatan tambahan, mis. alasan anomali durasi/interval.
+  remarks String? @db.VarChar(50)
 
-  // Untuk feed per kategori/card.
-  @@index([category, scope, timestamp])
-  // Untuk halaman riwayat aktivitas seorang user.
-  @@index([id_user, timestamp])
-  // Untuk riwayat sebuah data/card tertentu.
-  @@index([target_type, target_id, timestamp])
+  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
+}
+
+// Peringatan resmi ke siswi (mis. akibat pola absensi/haid tidak wajar)
+// yang butuh tindak lanjut Admin.
+model tbl_warnings {
+  id_warning   BigInt    @id @default(autoincrement())
+  id_student   BigInt?
+  warning_date DateTime? @db.Date
+
+  // Kategori peringatan, mis. "attendance" | "menstruation".
+  warning_type String? @db.VarChar(50)
+
+  // Status baca peringatan oleh Admin: "read" | "unread".
+  read_status String? @db.VarChar(10)
+
+  // Tindakan yang diambil Admin atas peringatan ini (catatan bebas).
+  admin_action String?
+
+  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
+}
+
+// Notifikasi per siswi, mis. peringatan absensi/haid yang perlu ditindaklanjuti.
+model tbl_notifications {
+  id_notification BigInt  @id @default(autoincrement())
+  id_student      BigInt?
+  message         String?
+
+  // Status baca notifikasi: "read" | "unread".
+  read_status String?   @db.VarChar(10)
+  sent_at     DateTime? @default(now()) @db.Timestamptz(6)
+
+  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
+}
+
+// Rekap bulanan per siswi — ringkasan untuk laporan/export,
+// bukan sumber utama (sumber asli tetap tbl_attendance dkk).
+model tbl_monthly_recaps {
+  id_recap   BigInt  @id @default(autoincrement())
+  id_student BigInt?
+  month      Int?
+  year       Int?
+
+  total_prayers      Int? @default(0)
+  total_menstruation Int? @default(0)
+  total_present      Int? @default(0)
+  total_excused      Int? @default(0)
+  total_absent       Int? @default(0)
+  total_warnings     Int? @default(0)
+
+  tbl_students tbl_students? @relation(fields: [id_student], references: [id_student], onDelete: Cascade, onUpdate: NoAction)
+}
+
+// Rekap bulanan per kelas untuk chart/dashboard analytics.
+// Dihitung ulang (snapshot agregat), bukan sumber data utama —
+// sumber aslinya tetap tbl_attendance/tbl_menstruation_periods/tbl_warnings.
+model tbl_chart_data {
+  id_data BigInt @id @default(autoincrement())
+
+  // Periode yang direkap. Satu baris = satu kelas pada satu bulan+tahun.
+  month    Int?
+  year     Int?
+  id_class BigInt?
+
+  total_present      Int? @default(0)
+  total_menstruation Int? @default(0)
+  total_warnings     Int? @default(0)
+
+  tbl_classes tbl_classes? @relation(fields: [id_class], references: [id_class], onDelete: NoAction, onUpdate: NoAction)
 }

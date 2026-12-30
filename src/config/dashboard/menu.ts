@@ -120,7 +120,7 @@ export const DASHBOARD_MENU_GROUPS: readonly DashboardNavigationGroup[] = [
         title: "Bridges",
         href: "/dashboard/bridges",
         icon: Waypoints,
-        capability: "dashboard.view",
+        capability: "bridges.view",
         previewRoles: ["Admin"],
       },
       {
