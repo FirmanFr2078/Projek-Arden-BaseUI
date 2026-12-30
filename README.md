@@ -27,6 +27,8 @@ arden-v.4
 │  │  │  └─ migration.sql
 │  │  ├─ 20261226071601_rename_menstruation_settings_to_flow_settings
 │  │  │  └─ migration.sql
+│  │  ├─ 20261230041559_add_integration_bridges
+│  │  │  └─ migration.sql
 │  │  └─ migration_lock.toml
 │  ├─ prisma-minimal-connection-string.ts
 │  ├─ prisma-minimal.ts
@@ -54,6 +56,8 @@ arden-v.4
 │  │  │     └─ page.tsx
 │  │  ├─ (dekstop)
 │  │  │  ├─ dashboard
+│  │  │  │  ├─ bridges
+│  │  │  │  │  └─ page.tsx
 │  │  │  │  ├─ directory
 │  │  │  │  │  ├─ classes
 │  │  │  │  │  │  ├─ loading.tsx
@@ -87,9 +91,16 @@ arden-v.4
 │  │  │  │  ├─ route.ts
 │  │  │  │  └─ [id]
 │  │  │  │     └─ route.ts
+│  │  │  ├─ cron
+│  │  │  │  └─ sync-integration
+│  │  │  │     └─ route.ts
 │  │  │  ├─ flow
 │  │  │  │  └─ route.ts
 │  │  │  ├─ geographic
+│  │  │  │  └─ route.ts
+│  │  │  ├─ integration
+│  │  │  │  ├─ confirm
+│  │  │  │  │  └─ route.ts
 │  │  │  │  └─ route.ts
 │  │  │  ├─ planning
 │  │  │  ├─ qr
@@ -128,6 +139,9 @@ arden-v.4
 │  │  │  └─ login-form.tsx
 │  │  ├─ dashboard
 │  │  │  ├─ app-sidebar.tsx
+│  │  │  ├─ bridges
+│  │  │  │  └─ integration
+│  │  │  │     └─ integration-view.tsx
 │  │  │  ├─ dashboard-shell.tsx
 │  │  │  ├─ directory
 │  │  │  │  ├─ classes
@@ -224,6 +238,7 @@ arden-v.4
 │  │  ├─ class.service.ts
 │  │  ├─ flow.service.ts
 │  │  ├─ geographic.service.ts
+│  │  ├─ integration.service.ts
 │  │  ├─ presence.service.ts
 │  │  ├─ qr.service.ts
 │  │  ├─ routine.service.ts
@@ -238,6 +253,7 @@ arden-v.4
 │  │  ├─ authorization-engine.ts
 │  │  ├─ flow-engine.ts
 │  │  ├─ geographic-engine.ts
+│  │  ├─ integration-engine.ts
 │  │  ├─ qr-engine.ts
 │  │  └─ routine-engine.ts
 │  ├─ hooks
@@ -247,6 +263,9 @@ arden-v.4
 │  │  │  ├─ use-logout.ts
 │  │  │  └─ use-session.ts
 │  │  ├─ desktop
+│  │  │  ├─ bridges
+│  │  │  │  └─ integration
+│  │  │  │     └─ use-integration.ts
 │  │  │  ├─ directory
 │  │  │  │  ├─ classes
 │  │  │  │  │  └─ use-classes-page.ts
@@ -327,6 +346,7 @@ arden-v.4
 │  │  ├─ flow.ts
 │  │  ├─ form.ts
 │  │  ├─ geographic.ts
+│  │  ├─ integration.ts
 │  │  ├─ presence.ts
 │  │  ├─ qr-code-styling.d.ts
 │  │  ├─ qr.ts
@@ -335,6 +355,7 @@ arden-v.4
 │  │  ├─ table.ts
 │  │  └─ user.ts
 │  └─ types.d.ts
-└─ tsconfig.json
+├─ tsconfig.json
+└─ vercel.json
 
 ```
